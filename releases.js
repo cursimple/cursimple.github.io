@@ -56,7 +56,8 @@
       byTag.set(candidate.tag, { ...old, ...candidate, assets: mergedAssets });
     };
     add(normalize(CHANNEL_METADATA.beta));
-    add(normalize(feeds.stable));
+    // Built-in stable covers a missing or unusable stable feed; an explicit noRelease withdraws it.
+    add(normalize(feeds.stable) || (feeds.stable?.noRelease ? null : normalize(CHANNEL_METADATA.stable)));
     add(normalize(feeds.beta));
     for (const release of Array.isArray(apiReleases) ? apiReleases : []) add(normalize(release, true));
     const channels = { stable: null, beta: null };
@@ -64,7 +65,8 @@
       const key = release.prerelease ? 'beta' : 'stable';
       if (!channels[key] || compare(release, channels[key]) > 0) channels[key] = release;
     }
-    channels.recommended = !channels.stable || compare(channels.beta, channels.stable) >= 0 ? channels.beta : channels.stable;
+    // Download default is the official stable release; beta is only the default when no stable exists.
+    channels.recommended = channels.stable || channels.beta;
     return channels;
   }
 

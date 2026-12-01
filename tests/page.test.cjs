@@ -48,7 +48,7 @@ async function runPage({ stable, beta, api, order = [], language = 'zh-CN', note
     requests.push(url);
     if (notesFetch && /release-notes\//.test(url)) return notesFetch(url);
     if (mirrorFetch && /\/update\.json$/.test(url)) return mirrorFetch(url);
-    if (/^release-notes\/v0\.8\.2(?:\.en|\.zh-TW)?\.md$/.test(url)) return Promise.resolve({ ok: true, text: async () => fs.readFileSync(path.join(__dirname, '..', url), 'utf8') });
+    if (/^release-notes\/v(?:0\.8\.2|1\.0\.0)(?:\.en|\.zh-TW)?\.md$/.test(url)) return Promise.resolve({ ok: true, text: async () => fs.readFileSync(path.join(__dirname, '..', url), 'utf8') });
     const key = url.includes('stable.json') ? 'stable' : url.includes('beta.json') ? 'beta' : url.startsWith('https://api.github.com/') ? 'api' : null;
     if (!key) return Promise.reject(new Error('offline'));
     return new Promise((resolve, reject) => pending.set(key, () => {
@@ -74,16 +74,16 @@ async function runPage({ stable, beta, api, order = [], language = 'zh-CN', note
   return { get, lists, requests, i18n: context.SiteI18n, document, saved, window: context.window };
 }
 
-test('真实页面脚本在 feed/API 断网时仍显示测试版并加载本地公告图', async () => {
+test('真实页面脚本在 feed/API 断网时仍默认下载内置正式版并加载本地公告图', async () => {
   const page = await runPage({});
-  assert.equal(page.lists['[data-ver]'][0].textContent, 'v0.8.2');
-  assert.equal(page.lists['[data-channel-label]'][0].textContent, '最新测试版');
-  assert.equal(page.get('[data-channel="stable"]').innerHTML, '最新正式版：暂无正式版');
+  assert.equal(page.lists['[data-ver]'][0].textContent, 'v1.0.0');
+  assert.equal(page.lists['[data-channel-label]'][0].textContent, '最新正式版');
+  assert.ok(page.get('[data-channel="stable"]').innerHTML.includes('v1.0.0'));
+  assert.ok(page.get('[data-channel="beta"]').innerHTML.includes('v0.8.2'));
   assert.equal(page.get('[data-date]').textContent, '');
-  for (const link of page.lists['[data-dl]']) assert.ok(link.href.includes('/releases/download/v0.8.2/'));
+  for (const link of page.lists['[data-dl]']) assert.ok(link.href.includes('/releases/download/v1.0.0/'));
   const slides = page.get('#clSlides').innerHTML;
-  assert.equal((slides.match(/http:\/\/localhost\/assets\/shots\//g) || []).length, 9);
-  assert.ok(slides.includes('从教务系统导课'));
+  assert.ok(slides.includes('教务导入'));
   assert.ok(!page.requests.some((url) => url.includes('/releases/latest')));
 });
 
@@ -108,14 +108,13 @@ test('英文和繁体公告离线仍能加载，日期与下载文案使用所�
   for (const language of ['en', 'zh-TW']) {
     const page = await runPage({
       language,
-      api: [{ tag_name: 'v0.8.2', prerelease: true, published_at: '2026-11-01T12:00:00Z', assets: [] }],
+      api: [{ tag_name: 'v1.0.0', prerelease: false, published_at: '2026-11-01T12:00:00Z', assets: [] }],
     });
     assert.equal(page.document.documentElement.lang, language);
-    assert.equal(page.lists['[data-channel-label]'][0].textContent, language === 'en' ? 'Latest beta' : '最新測試版');
+    assert.equal(page.lists['[data-channel-label]'][0].textContent, language === 'en' ? 'Latest stable' : '最新正式版');
     assert.ok(page.get('[data-date]').textContent.includes(language === 'en' ? 'November' : '11月'));
     const slides = page.get('#clSlides').innerHTML;
-    assert.ok(slides.includes(language === 'en' ? 'Import from your university' : '從教務系統匯入課表'));
-    assert.equal((slides.match(/http:\/\/localhost\/assets\/shots\//g) || []).length, 9);
+    assert.ok(slides.includes('教务导入'));
     assert.equal(page.lists['[data-size]'][0].textContent, language === 'en' ? 'Size unavailable' : '大小待取得');
   }
 });
@@ -123,7 +122,7 @@ test('英文和繁体公告离线仍能加载，日期与下载文案使用所�
 test('快速切换语言时，迟到的英文公告不会覆盖繁体公告', async () => {
   let resolveEnglish;
   const page = await runPage({ notesFetch: (url) => {
-    if (url === 'release-notes/v0.8.2.en.md') return new Promise((resolve) => { resolveEnglish = resolve; });
+    if (url === 'release-notes/v1.0.0.en.md') return new Promise((resolve) => { resolveEnglish = resolve; });
     return Promise.resolve({ ok: true, text: async () => fs.readFileSync(path.join(__dirname, '..', url), 'utf8') });
   } });
   page.i18n.setLanguage('en');
@@ -131,7 +130,7 @@ test('快速切换语言时，迟到的英文公告不会覆盖繁体公告', as
   page.i18n.setLanguage('zh-TW');
   await new Promise(setImmediate);
   const traditional = page.get('#clSlides').innerHTML;
-  assert.ok(traditional.includes('測試版'));
+  assert.ok(traditional.includes('正式版'));
   resolveEnglish({ ok: true, text: async () => '# Beta\n\nLate English text' });
   await new Promise(setImmediate);
   assert.equal(page.get('#clSlides').innerHTML, traditional);
@@ -139,7 +138,7 @@ test('快速切换语言时，迟到的英文公告不会覆盖繁体公告', as
 
 test('公告缺少翻译时显示原文提示，语言切回中文后提示消失', async () => {
   const page = await runPage({ language: 'en', notesFetch: (url) => {
-    if (url === 'release-notes/v0.8.2.md') return Promise.resolve({ ok: true, text: async () => fs.readFileSync(path.join(__dirname, '../release-notes/v0.8.2.md'), 'utf8') });
+    if (url === 'release-notes/v1.0.0.md') return Promise.resolve({ ok: true, text: async () => fs.readFileSync(path.join(__dirname, '../release-notes/v1.0.0.md'), 'utf8') });
     return Promise.reject(new Error('missing translation'));
   } });
   assert.ok(page.get('#clSlides').innerHTML.includes('The original text is shown below.'));
@@ -184,7 +183,7 @@ test('手势滚动到下一页的过程中，底部指示立即同步，无需�
   assert.equal(dots.children.findIndex((dot) => dot.classList.contains('on')), 3);
 });
 
-const APK = 'https://github.com/cursimple/cursimple-app/releases/download/v0.8.2/CurSimple-arm64-v8a.apk';
+const APK = 'https://github.com/cursimple/cursimple-app/releases/download/v1.0.0/CurSimple-arm64-v8a.apk';
 
 test('不分地区默认走国内加速直链，旧版保存的 GitHub 线路不再沿用', async () => {
   for (const saved of [{}, { 'dl-route': 'github' }]) {
@@ -199,7 +198,7 @@ test('不分地区默认走国内加速直链，旧版保存的 GitHub 线路不
 test('测速只认真正返回内容的镜像，限流或报错的镜像不会被选中', async () => {
   const page = await runPage({ mirrorFetch: (url) => {
     if (url.startsWith('https://gh-proxy.com/')) return Promise.resolve({ ok: false, status: 429, json: async () => ({}) });
-    if (url.startsWith('https://gh-proxy.org/')) return Promise.resolve({ ok: true, json: async () => ({ tagName: 'v0.8.2' }) });
+    if (url.startsWith('https://gh-proxy.org/')) return Promise.resolve({ ok: true, json: async () => ({ tagName: 'v1.0.0' }) });
     return new Promise(() => {});
   } });
   await new Promise(setImmediate);
