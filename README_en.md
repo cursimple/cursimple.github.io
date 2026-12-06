@@ -1,44 +1,20 @@
-# Website maintenance
+# CurSimple website
 
-[中文](README.md)
+[简体中文](README.md) · [繁體中文](README_zh-TW.md) · [English](README_en.md)
 
-The static site lives in its own repository, `cursimple/cursimple.github.io`. Pushing to `main` runs `.github/workflows/pages.yml`, which verifies and publishes it to GitHub Pages (`https://cursimple.github.io/`), independently of Android builds. Versions, APKs and the `update-feed` branch still come from the app repository, `cursimple/cursimple-app`.
+This repository contains the static [CurSimple website](https://cursimple.github.io/?lang=en). GitHub Actions verifies and deploys `main` to GitHub Pages. The Netlify workflow previews the `pre` branch using `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`. Site copy, navigation, and images can be updated independently of Android builds.
 
-The `pre` branch Netlify preview is handled by `.github/workflows/site-preview.yml` and needs the repository secrets `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`.
+<img src="assets/shots/en/week.webp" alt="Weekly timetable from the CurSimple Android development build" width="225">
 
-## Plugin and component entry points
+## Maintaining content
 
-The market section and footer link to the plugin and component catalogs. The Components section describes YuKeTang notices and multi-platform notifications and links to their repositories and Releases. The component registry is `cursimple/cursimple-components`, with its site at `https://cursimple.github.io/cursimple-components/`; initial Pages enablement and deployment belong to that repository's workflow.
+- `index.html` contains the markup and default Simplified Chinese copy. Keep `zh-CN`, `zh-TW`, and `en` in `i18n.js` in sync, including translation keys and placeholders. Use `data-i18n` for text, `data-i18n-alt` for image descriptions, and `data-i18n-aria-label` for accessible labels.
+- Place Android screenshots in `assets/shots/<locale>/<name>.webp`. Capture the same screen in each locale with localized sample data. Use `data-shot-name` to bind images and `data-shot` on timetable preview buttons. The page labels development-build screenshots and features.
+- Keep `v<version>.md`, `v<version>.zh-TW.md`, and `v<version>.en.md` together under `release-notes/`. Image paths resolve relative to each Markdown file. Missing local notes fall back to the tagged notes in the app repository. If a translation is missing, the page identifies the original-language fallback.
+- `releases.js` selects the stable and beta releases. The primary download prefers the stable channel when available. APKs and the `update-feed` branch come from the app repository. Visitors can choose a China mirror or direct GitHub downloads.
+- School plugins and extensions maintain their catalog entries, compatibility information, and releases in their own repositories.
 
-Compatibility and platform capabilities follow component documentation. Avoid hard-coding a particular local ZIP version, and update all three languages for new copy.
-
-## Languages
-
-Support `zh-CN`, `zh-TW` and `en` with identical semantic dictionary keys in `i18n.js`. Language selection takes effect immediately and is stored in the browser. Initial selection defaults to Simplified Chinese, regardless of browser language. A `?lang=` link overrides saved preference and can include an anchor such as `#download`.
-
-Use `data-i18n` for text-only nodes. For elements containing icons or links, mark a text child to preserve interactions. Alternative text, accessible labels and metadata use `data-i18n-alt`, `data-i18n-aria-label` and `data-i18n-content`. Dynamic strings use `SiteI18n.t()`; dates use `formatDate()`.
-
-## Downloads
-
-Page images load from GitHub Pages first. When an image fails or stalls for 8 seconds, it is retried through three jsDelivr hosts (`cdn`, `fastly`, `gcore`) serving the same path from this repository's `main` branch. Only images under `assets/` are rewritten, never external ones, and release-note images are covered too.
-
-Download buttons use the China mirror by default: the page starts with the first mirror, then switches to whichever mirror first returns the real `update.json`; rate-limited or failing mirrors are never chosen. Choosing “GitHub direct” is remembered. Only mirrors verified to serve the APK and allow cross-origin probes belong in the list.
-
-## Release notes
-
-Keep localized files together in `release-notes/`:
-
-```text
-v<version>.md
-v<version>.zh-TW.md
-v<version>.en.md
-```
-
-Relative images resolve against each Markdown file. Missing local notes fall back to the tagged `docs/release-notes/` path; missing translations fall back to the original with a visible explanation. Version and language changes invalidate stale display results.
-
-## Validation
-
-Run from the repository root:
+## Local checks
 
 ```sh
 node --check i18n.js
@@ -46,7 +22,7 @@ node --check releases.js
 node --check main.js
 node --test tests/*.test.cjs
 node check-links.cjs
-python3 -m http.server 8892 --bind 127.0.0.1 --directory .
+python3 -m http.server 8892 --bind 127.0.0.1
 ```
 
-Check language persistence, mobile navigation, download choices and announcement paging. Every arrow press updates the current page and indicator immediately; manual scrolling keeps them synchronized. Tests cover locale priority, dictionary completeness, offline fallback and competing requests.
+Visit `/?lang=zh-CN`, `/?lang=zh-TW`, and `/?lang=en`. Check mobile navigation, language switching, screenshot loading, release-note paging, and APK links. First visits default to Simplified Chinese, the browser remembers manual choices, and a `?lang=` link takes precedence.

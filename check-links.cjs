@@ -27,9 +27,15 @@ function walk(dir) {
     const source = fs.readFileSync(file, 'utf8');
     if (file.endsWith('.html')) {
       const ids = new Set([...source.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
-      for (const m of source.matchAll(/\b(?:src|href|data-shot)="([^"]+)"/g)) checkLink(file, m[1], ids);
+      for (const m of source.matchAll(/\b(?:src|href)="([^"]+)"/g)) checkLink(file, m[1], ids);
+      for (const [, name] of source.matchAll(/\bdata-shot(?:-name)?="([a-z0-9-]+)"/g)) {
+        for (const language of ['zh-CN', 'zh-TW', 'en']) {
+          checkLink(file, `assets/shots/${language}/${name}.webp`, ids);
+        }
+      }
     } else if (file.endsWith('.md')) {
       for (const m of source.matchAll(/!?\[[^\]]*\]\(([^)\s]+)\)/g)) checkLink(file, m[1]);
+      for (const m of source.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)) checkLink(file, m[1]);
     } else {
       for (const m of source.matchAll(/url\(\s*['"]?([^)'"\s]+)['"]?\s*\)/g)) checkLink(file, m[1]);
     }

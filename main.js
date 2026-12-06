@@ -21,6 +21,8 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => (typeof el?.querySelectorAll === 'function' ? [...el.querySelectorAll(s)] : []);
   const modal = $('#changelog');
+  const background = $$('#nav, main, footer.foot');
+  const setBackgroundInert = (inert) => background.forEach((element) => { element.inert = inert; });
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch {   } },
@@ -126,32 +128,39 @@
   // A request that neither errors nor finishes within stallMs moves on to the next mirror.
   const imageGuard = { stallMs: 8000 };
   window.SiteImages = imageGuard;
-  function loadImage(src, onload, onfail) {
-    const img = new Image();
-    let done = false;
-    let timer = 0;
-    const finish = (cb) => { if (done) return; done = true; clearTimeout(timer); if (cb) cb(img); };
-    const stall = () => {
-      if (done || img.complete) return;
-      if (retryImage(img)) timer = setTimeout(stall, imageGuard.stallMs);
-      else finish(onfail);
-    };
-    timer = setTimeout(stall, imageGuard.stallMs);
-    img.onload = () => finish(onload);
-    img.onerror = () => { if (!retryImage(img)) finish(onfail); };
-    img.src = src;
-  }
+  const imageTimers = new WeakMap();
   // Same rule for page images, which never fire an error when the connection just hangs.
   function watchImage(img) {
+    clearTimeout(imageTimers.get(img));
     // The deferred script can run after an image has already failed, so its error event was missed.
     if (img.complete && img.src && img.naturalWidth === 0) retryImage(img);
     const check = () => {
+      imageTimers.delete(img);
       if (img.complete) return;
-      if (retryImage(img)) setTimeout(check, imageGuard.stallMs);
+      if (retryImage(img)) imageTimers.set(img, setTimeout(check, imageGuard.stallMs));
     };
-    setTimeout(check, imageGuard.stallMs);
+    imageTimers.set(img, setTimeout(check, imageGuard.stallMs));
   }
   imageGuard.watch = watchImage;
+  const shot = $('#scheduleShot');
+  const shotButtons = $$('.tabs button[data-shot]');
+  const refreshPictures = () => {
+    const active = shotButtons.find((button) => button.classList.contains('on'));
+    if (shot && active) {
+      shot.dataset.shotName = active.dataset.shot;
+      shot.alt = active.textContent;
+    }
+    $$('img[data-shot-name]').forEach((image) => {
+      const path = `assets/shots/${SiteI18n.language}/${image.dataset.shotName}.webp`;
+      if (image.dataset.shotPath === path) return;
+      clearTimeout(imageTimers.get(image));
+      image.dataset.shotPath = path;
+      delete image.dataset.mirror;
+      image.src = path;
+      if (image.getBoundingClientRect().top < innerHeight + 200) watchImage(image);
+    });
+  };
+  refreshPictures();
   // Lazy images only start loading near the viewport, so their clock starts when they get there.
   if ('IntersectionObserver' in window) {
     const lazy = new IntersectionObserver((entries) => {
@@ -163,29 +172,47 @@
   }
   document.addEventListener('error', (e) => { if (e.target && e.target.tagName === 'IMG') retryImage(e.target); }, true);
 
-  const shot = $('#scheduleShot');
-  $$('.tabs button').forEach((btn) => btn.addEventListener('click', () => {
-    if (btn.classList.contains('on')) return;
-    $$('.tabs button').forEach((b) => b.classList.toggle('on', b === btn));
-    shot.classList.add('fade');
-    loadImage(btn.dataset.shot, (img) => { shot.src = img.src; shot.alt = btn.textContent; shot.classList.remove('fade'); }, () => shot.classList.remove('fade'));
+  shotButtons.forEach((button) => button.addEventListener('click', () => {
+    for (const choice of shotButtons) {
+      choice.classList.toggle('on', choice === button);
+      choice.setAttribute('aria-pressed', String(choice === button));
+    }
+    refreshPictures();
   }));
-  addEventListener('load', () => $$('.tabs button').forEach((b) => loadImage(b.dataset.shot)));
 
   const lightbox = $('#lightbox');
   const lbImg = $('img', lightbox);
-  $$('.phone img, .card-img img, .t-wide img, .desktop .w').forEach((img) => { img.dataset.zoom = ''; });
-  document.addEventListener('click', (e) => {
-    const img = e.target.closest('[data-zoom]');
-    if (!img) return;
+  let lightboxTrigger = null;
+  function enableZoom(image) {
+    image.dataset.zoom = '';
+    image.tabIndex = 0;
+    image.setAttribute('role', 'button');
+    image.setAttribute('aria-haspopup', 'dialog');
+  }
+  $$('.phone img, .card-img img, .t-wide img, .desktop .w, .f-widget img').forEach(enableZoom);
+  function openLightbox(img) {
+    lightboxTrigger = img;
+    delete lbImg.dataset.mirror;
     lbImg.src = img.currentSrc || img.src;
     lbImg.alt = img.alt;
     lightbox.hidden = false;
+    modal.inert = true;
+    setBackgroundInert(true);
     document.body.classList.add('lock');
+    $('[data-close]', lightbox).focus();
+  }
+  document.addEventListener('click', (e) => {
+    const image = e.target.closest('[data-zoom]');
+    if (image) openLightbox(image);
   });
   const closeLightbox = () => {
     lightbox.hidden = true;
-    if (modal.hidden) document.body.classList.remove('lock');
+    modal.inert = false;
+    if (modal.hidden) {
+      setBackgroundInert(false);
+      document.body.classList.remove('lock');
+    }
+    lightboxTrigger?.focus?.({ preventScroll: true });
   };
   lightbox.addEventListener('click', closeLightbox);
 
@@ -198,6 +225,7 @@
   let assets = release.assets;
   let route = 'mirror';
   let mirror = MIRRORS[0];
+  let mirrorCheck = 0;
 
   const fmtSize = (n) => `${(n / 1048576).toFixed(1)} MB`;
   const fallbackUrl = (abi) => downloadUrl(release.tag, abi);
@@ -227,13 +255,11 @@
     $('[data-date]').textContent = release.date ? t('channel.published', { date: formatDate(release.date) }) : '';
     $$('[data-release-link]').forEach((el) => { el.href = releaseUrl(release.tag); });
     $('#clMeta').textContent = [label, release.date && t('channel.published', { date: formatDate(release.date) })].filter(Boolean).join(' · ');
-    for (const key of ['stable', 'beta']) {
-      const item = channels[key];
-      const name = t(`channel.${key}`);
-      const line = $(`[data-channel="${key}"]`);
-      const value = item ? `<a href="${esc(releaseUrl(item.tag))}" target="_blank" rel="noopener">${esc(item.tag)}</a>` : esc(t(key === 'stable' ? 'channel.noStable' : 'channel.noBeta'));
-      line.innerHTML = t('channel.line', { name: esc(name), value });
-    }
+    const beta = channels.beta;
+    const betaValue = beta
+      ? `<a href="${esc(releaseUrl(beta.tag))}" target="_blank" rel="noopener">${esc(beta.tag)}</a>`
+      : esc(t('channel.noBeta'));
+    $('[data-channel="beta"]').innerHTML = t('channel.line', { name: esc(t('channel.beta')), value: betaValue });
     if (!modal.hidden && release.tag) store.set('seen-ver', release.tag);
     const unseen = release.tag && store.get('seen-ver') !== release.tag;
     $$('.dot').forEach((d) => { d.hidden = !unseen; });
@@ -262,12 +288,14 @@
   const feeds = {};
   let apiReleases = [];
   function applyChannels() {
+    const previousTag = release.tag;
     channels = selectChannels(feeds, apiReleases);
     release = channels.recommended;
     assets = release.assets;
     applyVersion();
     applyLinks();
     ensureNotes();
+    if (route === 'mirror' && release.tag !== previousTag) pickMirror();
   }
 
   Promise.allSettled([
@@ -286,24 +314,34 @@
 
   // Only a mirror that returns the real file counts; rate-limited or failing mirrors answer fast with errors.
   async function pickMirror() {
-    const probe = `https://github.com/${REPO}/releases/download/${encodeURIComponent(release.tag)}/update.json`;
+    const check = ++mirrorCheck;
+    const tag = release.tag;
+    const probe = `https://github.com/${REPO}/releases/download/${encodeURIComponent(tag)}/update.json`;
     const race = MIRRORS.map(async (m) => {
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 5000);
       try {
         const r = await fetch(m + probe, { cache: 'no-store', signal: ctl.signal });
         if (!r.ok) throw new Error(r.status);
-        await r.json();
+        const metadata = await r.json();
+        if (metadata?.tagName !== tag) throw new Error('Unexpected release');
         return m;
       } finally { clearTimeout(timer); }
     });
-    try { mirror = await Promise.any(race); } catch { mirror = MIRRORS[0]; }
+    let selected;
+    try { selected = await Promise.any(race); } catch { selected = MIRRORS[0]; }
+    if (check !== mirrorCheck || route !== 'mirror') return;
+    mirror = selected;
     applyLinks();
   }
 
   function setRoute(next, save = true) {
     route = next;
-    $$('.route button').forEach((b) => b.classList.toggle('on', b.dataset.route === next));
+    $$('.route button').forEach((button) => {
+      const active = button.dataset.route === next;
+      button.classList.toggle('on', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
     if (save) store.set(ROUTE_KEY, next);
     if (next === 'mirror') pickMirror();
     applyLinks();
@@ -483,6 +521,7 @@
           ${s.blocks.join('')}
         </section>`).join('')}`;
     dots.innerHTML = [...slides.children].map((_, i) => `<button aria-label="${esc(t('notes.page', { page: i + 1 }))}" data-go="${i}"></button>`).join('');
+    $$('img[data-zoom]', slides).forEach(enableZoom);
     go(0);
   }
 
@@ -535,6 +574,7 @@
     lastFocus = document.activeElement;
     modal.hidden = false;
     modal.classList.remove('closing');
+    setBackgroundInert(true);
     document.body.classList.add('lock');
     if (notes) renderNotes();
     else if (notesLoading) renderLoading();
@@ -550,7 +590,10 @@
     setTimeout(() => {
       modal.hidden = true;
       modal.classList.remove('closing');
-      if (lightbox.hidden) document.body.classList.remove('lock');
+      if (lightbox.hidden) {
+        setBackgroundInert(false);
+        document.body.classList.remove('lock');
+      }
       lastFocus?.focus?.({ preventScroll: true });
     }, 200);
     if (fromPop) return;
@@ -568,6 +611,28 @@
     else { pushed = false; close(true); }
   });
   document.addEventListener('keydown', (e) => {
+    const activeDialog = !lightbox.hidden ? lightbox : !modal.hidden ? modal : null;
+    if (e.key === 'Tab' && activeDialog) {
+      const tabbable = $$('a[href], button:not([disabled]), img[data-zoom]', activeDialog).filter((element) => {
+        const slide = element.closest('.slide');
+        return element.getClientRects().length > 0 && (!slide || slide === slides.children[page]);
+      });
+      if (tabbable.length) {
+        const index = tabbable.indexOf(document.activeElement);
+        const nextIndex = index < 0
+          ? (e.shiftKey ? tabbable.length - 1 : 0)
+          : (index + (e.shiftKey ? -1 : 1) + tabbable.length) % tabbable.length;
+        e.preventDefault();
+        tabbable[nextIndex].focus({ preventScroll: true });
+      }
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      const image = e.target.closest?.('img[data-zoom]');
+      if (image) {
+        e.preventDefault();
+        openLightbox(image);
+      }
+    }
     if (e.key === 'Escape') {
       if (!lightbox.hidden) closeLightbox();
       else if (!modal.hidden) close();
@@ -581,13 +646,8 @@
   document.addEventListener('site-language-change', () => {
     applyVersion();
     applyLinks();
-    // Active screenshot labels also follow the language after a screenshot switch.
-    const activeShot = $('.tabs button.on');
-    if (activeShot) shot.alt = activeShot.textContent;
-    if (!lightbox.hidden) {
-      const source = $$('[data-zoom]').find((image) => (image.currentSrc || image.src) === lbImg.src);
-      if (source) lbImg.alt = source.alt;
-    }
+    if (!lightbox.hidden) closeLightbox();
+    refreshPictures();
     ensureNotes();
   });
   applyChannels();

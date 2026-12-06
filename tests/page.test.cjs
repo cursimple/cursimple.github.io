@@ -22,9 +22,10 @@ function element(dataset = {}) {
   };
 }
 
-async function runPage({ stable, beta, api, order = [], language = 'zh-CN', notesFetch, mirrorFetch, saved = {} }) {
+async function runPage({ stable, beta, api, order = [], language = 'zh-CN', notesFetch, mirrorFetch, saved = {}, timers = { setTimeout, clearTimeout } }) {
   const singles = new Map();
   const get = (selector) => {
+    if (selector === '[data-channel="stable"]') return null;
     if (!singles.has(selector)) singles.set(selector, element());
     return singles.get(selector);
   };
@@ -48,7 +49,7 @@ async function runPage({ stable, beta, api, order = [], language = 'zh-CN', note
     requests.push(url);
     if (notesFetch && /release-notes\//.test(url)) return notesFetch(url);
     if (mirrorFetch && /\/update\.json$/.test(url)) return mirrorFetch(url);
-    if (/^release-notes\/v(?:0\.8\.2|1\.0\.0)(?:\.en|\.zh-TW)?\.md$/.test(url)) return Promise.resolve({ ok: true, text: async () => fs.readFileSync(path.join(__dirname, '..', url), 'utf8') });
+    if (/^release-notes\/v(?:0\.8\.2|1\.0\.1)(?:\.en|\.zh-TW)?\.md$/.test(url)) return Promise.resolve({ ok: true, text: async () => fs.readFileSync(path.join(__dirname, '..', url), 'utf8') });
     const key = url.includes('stable.json') ? 'stable' : url.includes('beta.json') ? 'beta' : url.startsWith('https://api.github.com/') ? 'api' : null;
     if (!key) return Promise.reject(new Error('offline'));
     return new Promise((resolve, reject) => pending.set(key, () => {
@@ -62,7 +63,7 @@ async function runPage({ stable, beta, api, order = [], language = 'zh-CN', note
     SiteReleases, document, window: {}, navigator: { userAgent: 'Node', languages: ['zh-CN'] },
     localStorage: { getItem: (k) => saved[k] ?? null, setItem: (k, v) => { saved[k] = String(v); } },
     location, history: { replaceState(state, _, url) { location.href = String(url); } }, scrollY: 0, addEventListener() {},
-    fetch: mockFetch, AbortController, setTimeout, clearTimeout, URL, CustomEvent: class { constructor(type, init) { this.type = type; Object.assign(this, init); } },
+    fetch: mockFetch, AbortController, ...timers, URL, CustomEvent: class { constructor(type, init) { this.type = type; Object.assign(this, init); } },
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../i18n.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../main.js'), 'utf8'), context);
@@ -76,14 +77,14 @@ async function runPage({ stable, beta, api, order = [], language = 'zh-CN', note
 
 test('真实页面脚本在 feed/API 断网时仍默认下载内置正式版并加载本地公告图', async () => {
   const page = await runPage({});
-  assert.equal(page.lists['[data-ver]'][0].textContent, 'v1.0.0');
+  assert.equal(page.lists['[data-ver]'][0].textContent, 'v1.0.1');
   assert.equal(page.lists['[data-channel-label]'][0].textContent, '最新正式版');
-  assert.ok(page.get('[data-channel="stable"]').innerHTML.includes('v1.0.0'));
   assert.ok(page.get('[data-channel="beta"]').innerHTML.includes('v0.8.2'));
   assert.equal(page.get('[data-date]').textContent, '');
-  for (const link of page.lists['[data-dl]']) assert.ok(link.href.includes('/releases/download/v1.0.0/'));
+  for (const link of page.lists['[data-dl]']) assert.ok(link.href.includes('/releases/download/v1.0.1/'));
   const slides = page.get('#clSlides').innerHTML;
-  assert.ok(slides.includes('教务导入'));
+  assert.ok(slides.includes('备忘录提醒与双向确认'));
+  assert.equal((slides.match(/\/assets\/shots\/v1\.0\.1\/zh-CN\/[^" ]+\.webp/g) || []).length, 7);
   assert.ok(!page.requests.some((url) => url.includes('/releases/latest')));
 });
 
@@ -95,12 +96,12 @@ test('API 与 feed 不同到达顺序都不混用 0.7.4 的日期、包大小和
       api: [{ tag_name: 'v0.7.4', prerelease: false, published_at: '2026-09-01T00:00:00Z', body: '这是旧公告', assets: [{ name: 'CurSimple-arm64-v8a.apk', size: 1000000, browser_download_url: 'old.apk' }] }],
       order,
     });
-    assert.equal(page.lists['[data-ver]'][0].textContent, 'v0.8.2');
-    assert.equal(page.get('[data-channel="stable"]').innerHTML, '最新正式版：暂无正式版');
+    assert.equal(page.lists['[data-ver]'][0].textContent, 'v1.0.1');
+    assert.equal(page.lists['[data-channel-label]'][0].textContent, '最新正式版');
     assert.equal(page.get('[data-date]').textContent, '');
     assert.equal(page.lists['[data-size]'][0].textContent, '大小待获取');
     assert.ok(!page.get('#clSlides').innerHTML.includes('这是旧公告'));
-    for (const link of page.lists['[data-dl]']) assert.ok(link.href.includes('/releases/download/v0.8.2/'));
+    for (const link of page.lists['[data-dl]']) assert.ok(link.href.includes('/releases/download/v1.0.1/'));
   }
 });
 
@@ -108,13 +109,15 @@ test('英文和繁体公告离线仍能加载，日期与下载文案使用所�
   for (const language of ['en', 'zh-TW']) {
     const page = await runPage({
       language,
-      api: [{ tag_name: 'v1.0.0', prerelease: false, published_at: '2026-11-01T12:00:00Z', assets: [] }],
+      api: [{ tag_name: 'v1.0.1', prerelease: false, published_at: '2026-11-01T12:00:00Z', assets: [] }],
     });
     assert.equal(page.document.documentElement.lang, language);
     assert.equal(page.lists['[data-channel-label]'][0].textContent, language === 'en' ? 'Latest stable' : '最新正式版');
     assert.ok(page.get('[data-date]').textContent.includes(language === 'en' ? 'November' : '11月'));
     const slides = page.get('#clSlides').innerHTML;
-    assert.ok(slides.includes('教务导入'));
+    assert.ok(slides.includes(language === 'en' ? 'Note reminders and completion confirmation' : '備忘錄提醒與雙向確認'));
+    const pictures = [...slides.matchAll(/\/assets\/shots\/v1\.0\.1\/([^/]+)\/[^" ]+\.webp/g)];
+    assert.deepEqual(pictures.map((picture) => picture[1]), Array(7).fill(language));
     assert.equal(page.lists['[data-size]'][0].textContent, language === 'en' ? 'Size unavailable' : '大小待取得');
   }
 });
@@ -122,7 +125,7 @@ test('英文和繁体公告离线仍能加载，日期与下载文案使用所�
 test('快速切换语言时，迟到的英文公告不会覆盖繁体公告', async () => {
   let resolveEnglish;
   const page = await runPage({ notesFetch: (url) => {
-    if (url === 'release-notes/v1.0.0.en.md') return new Promise((resolve) => { resolveEnglish = resolve; });
+    if (url === 'release-notes/v1.0.1.en.md') return new Promise((resolve) => { resolveEnglish = resolve; });
     return Promise.resolve({ ok: true, text: async () => fs.readFileSync(path.join(__dirname, '..', url), 'utf8') });
   } });
   page.i18n.setLanguage('en');
@@ -130,7 +133,7 @@ test('快速切换语言时，迟到的英文公告不会覆盖繁体公告', as
   page.i18n.setLanguage('zh-TW');
   await new Promise(setImmediate);
   const traditional = page.get('#clSlides').innerHTML;
-  assert.ok(traditional.includes('正式版'));
+  assert.ok(traditional.includes('備忘錄提醒與雙向確認'));
   resolveEnglish({ ok: true, text: async () => '# Beta\n\nLate English text' });
   await new Promise(setImmediate);
   assert.equal(page.get('#clSlides').innerHTML, traditional);
@@ -138,7 +141,7 @@ test('快速切换语言时，迟到的英文公告不会覆盖繁体公告', as
 
 test('公告缺少翻译时显示原文提示，语言切回中文后提示消失', async () => {
   const page = await runPage({ language: 'en', notesFetch: (url) => {
-    if (url === 'release-notes/v1.0.0.md') return Promise.resolve({ ok: true, text: async () => fs.readFileSync(path.join(__dirname, '../release-notes/v1.0.0.md'), 'utf8') });
+    if (url === 'release-notes/v1.0.1.md') return Promise.resolve({ ok: true, text: async () => fs.readFileSync(path.join(__dirname, '../release-notes/v1.0.1.md'), 'utf8') });
     return Promise.reject(new Error('missing translation'));
   } });
   assert.ok(page.get('#clSlides').innerHTML.includes('The original text is shown below.'));
@@ -183,7 +186,7 @@ test('手势滚动到下一页的过程中，底部指示立即同步，无需�
   assert.equal(dots.children.findIndex((dot) => dot.classList.contains('on')), 3);
 });
 
-const APK = 'https://github.com/cursimple/cursimple-app/releases/download/v1.0.0/CurSimple-arm64-v8a.apk';
+const APK = 'https://github.com/cursimple/cursimple-app/releases/download/v1.0.1/CurSimple-arm64-v8a.apk';
 
 test('不分地区默认走国内加速直链，旧版保存的 GitHub 线路不再沿用', async () => {
   for (const saved of [{}, { 'dl-route': 'github' }]) {
@@ -195,15 +198,16 @@ test('不分地区默认走国内加速直链，旧版保存的 GitHub 线路不
   }
 });
 
-test('测速只认真正返回内容的镜像，限流或报错的镜像不会被选中', async () => {
+test('测速只接受当前版本，限流或返回旧版本的镜像不会被选中', async () => {
   const page = await runPage({ mirrorFetch: (url) => {
     if (url.startsWith('https://gh-proxy.com/')) return Promise.resolve({ ok: false, status: 429, json: async () => ({}) });
-    if (url.startsWith('https://gh-proxy.org/')) return Promise.resolve({ ok: true, json: async () => ({ tagName: 'v1.0.0' }) });
+    if (url.startsWith('https://gh-proxy.org/')) return Promise.resolve({ ok: true, json: async () => ({ tagName: 'v0.8.2' }) });
+    if (url.startsWith('https://gh.llkk.cc/')) return Promise.resolve({ ok: true, json: async () => ({ tagName: 'v1.0.1' }) });
     return new Promise(() => {});
   } });
   await new Promise(setImmediate);
   await new Promise(setImmediate);
-  assert.equal(page.lists['[data-dl]'][0].href, `https://gh-proxy.org/${APK}`);
+  assert.equal(page.lists['[data-dl]'][0].href, `https://gh.llkk.cc/${APK}`);
 });
 
 test('手动选择 GitHub 直连会被记住，下次打开仍是直连', async () => {
@@ -272,17 +276,32 @@ test('图片加载失败时依次改走 jsDelivr 镜像，镜像用尽后不再�
   assert.equal(notImage.src, 'http://localhost/assets/x.png');
 });
 
+function manualTimers() {
+  const pending = new Map();
+  let id = 0;
+  return {
+    setTimeout(callback) { pending.set(++id, callback); return id; },
+    clearTimeout(timer) { pending.delete(timer); },
+    tick() {
+      const list = [...pending.values()];
+      pending.clear();
+      list.forEach((callback) => callback());
+    },
+  };
+}
+
 test('请求卡住既不成功也不报错的图片，超时后同样依次改走镜像，加载完成后停止', async () => {
-  const page = await runPage({});
+  const timers = manualTimers();
+  const page = await runPage({ timers });
   page.window.SiteImages.stallMs = 20;
   const img = { tagName: 'IMG', dataset: {}, complete: false, src: 'http://localhost/assets/shots/day.webp' };
   page.window.SiteImages.watch(img);
-  await new Promise((resolve) => setTimeout(resolve, 30));
+  timers.tick();
   assert.equal(img.src, 'https://cdn.jsdelivr.net/gh/cursimple/cursimple.github.io@main/assets/shots/day.webp');
-  await new Promise((resolve) => setTimeout(resolve, 25));
+  timers.tick();
   assert.equal(img.src, 'https://fastly.jsdelivr.net/gh/cursimple/cursimple.github.io@main/assets/shots/day.webp');
   img.complete = true;
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  timers.tick();
   assert.equal(img.src, 'https://fastly.jsdelivr.net/gh/cursimple/cursimple.github.io@main/assets/shots/day.webp');
 });
 
@@ -294,4 +313,18 @@ test('脚本启动前就已加载失败的图片（错过 error 事件）会立�
   const ok = { tagName: 'IMG', dataset: {}, complete: true, naturalWidth: 540, src: 'http://localhost/assets/shots/zoom.webp' };
   page.window.SiteImages.watch(ok);
   assert.equal(ok.src, 'http://localhost/assets/shots/zoom.webp');
+});
+
+test('同一张图片重复加入监测时，每次超时只切换一个镜像', async () => {
+  const timers = manualTimers();
+  const page = await runPage({ timers });
+  const guard = page.window.SiteImages;
+  guard.stallMs = 20;
+  const image = { dataset: {}, complete: false, src: 'http://localhost/assets/shots/en/day.webp' };
+  guard.watch(image);
+  guard.watch(image);
+  timers.tick();
+  assert.equal(image.dataset.mirror, '1');
+  assert.match(image.src, /cdn\.jsdelivr\.net.+\/en\/day\.webp$/);
+  image.complete = true;
 });

@@ -50,14 +50,15 @@
 
 <header class="nav" id="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="34" height="34"><span data-i18n="brand.name">课简</span><em>CurSimple</em></a>
+    <a class="brand" href="#top" aria-label="课简" data-i18n-aria-label="brand.name"><img src="assets/icon.png" alt="" width="34" height="34"><span data-i18n="brand.name">课简</span><em>CurSimple</em></a>
     <nav class="nav-links">
       <a href="#schedule" data-i18n="nav.schedule">课表</a>
+      <a href="#memo" data-i18n="nav.memo">备忘录</a>
       <a href="#reminder" data-i18n="nav.reminder">提醒</a>
       <a href="#widget" data-i18n="nav.widget">小组件</a>
       <a href="#schools" data-i18n="nav.schools">学校</a>
       <a href="#components" data-i18n="nav.components">组件</a>
-      <a href="#more" data-i18n="nav.more">更多</a>
+      <a href="#preview" data-i18n="nav.preview">本版新功能</a>
       <a href="#changelog" class="nav-news" data-changelog><svg><use href="#i-megaphone"/></svg><span data-i18n="notes.title">更新公告</span><i class="dot" hidden></i></a>
     </nav>
     <div class="nav-act">
@@ -93,7 +94,7 @@
     </div>
   </div>
   <nav class="m-menu" id="mMenu" hidden>
-    <a href="#changelog" class="m-news" data-changelog><svg><use href="#i-megaphone"/></svg><span><span data-i18n="notes.title">更新公告</span><small><span data-ver>v1.0.0</span> · <span data-channel-label data-i18n="channel.stable">最新正式版</span></small></span><i class="dot" hidden></i><svg class="m-go"><use href="#i-right"/></svg></a>
+    <a href="#changelog" class="m-news" data-changelog><svg><use href="#i-megaphone"/></svg><span><span data-i18n="notes.title">更新公告</span><small><span data-ver>v1.0.1</span> · <span data-channel-label data-i18n="channel.stable">最新正式版</span></small></span><i class="dot" hidden></i><svg class="m-go"><use href="#i-right"/></svg></a>
     <div class="m-grid">
       <a href="#schedule" data-i18n="nav.schedule">课表</a>
       <a href="#memo" data-i18n="nav.memo">备忘录</a>
@@ -101,7 +102,7 @@
       <a href="#widget" data-i18n="nav.widget">小组件</a>
       <a href="#schools" data-i18n="nav.schools">学校</a>
       <a href="#components" data-i18n="nav.components">组件</a>
-      <a href="#more" data-i18n="nav.moreFeatures">更多功能</a>
+      <a href="#preview" data-i18n="nav.preview">本版新功能</a>
     </div>
   </nav>
 </header>
@@ -113,15 +114,15 @@
   <div class="wrap hero-in">
     <div class="hero-text">
       <a class="pill" href="#changelog" data-changelog>
-        <b><i class="dot" hidden></i><span data-ver>v1.0.0</span></b><span class="pill-text" data-highlights data-i18n="hero.highlights">从教务系统导课 · 插件主页 · 拥挤日课表</span><svg><use href="#i-arrow"/></svg>
+        <b><i class="dot" hidden></i><span data-ver>v1.0.1</span></b><span class="pill-text" data-highlights data-i18n="hero.highlights">查看正式版更新公告</span><svg><use href="#i-arrow"/></svg>
       </a>
-      <h1><span data-i18n="hero.title">课表、提醒与小组件</span><br><span class="grad" data-i18n="hero.tagline">一个应用装下整个学期</span></h1>
-      <p class="lead" data-i18n="hero.description">课简是一款开源免费、没有广告的 Android 课表。用学校插件导入课程，记录课程笔记和待办，通过雨课堂、多平台通知等独立组件接入学习平台与通知渠道。</p>
+      <h1><span data-i18n="hero.title">课表、笔记与提醒</span><br><span class="grad" data-i18n="hero.tagline">把整个学期排清楚</span></h1>
+      <p class="lead" data-i18n="hero.description">课简是开源、免费、无广告的 Android 课表应用。导入课程，安排自己的事务，把课程笔记和下一节课放到容易找到的地方。</p>
       <div class="hero-cta">
-        <a class="btn btn-lg btn-primary" data-dl="arm64-v8a" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.0/CurSimple-arm64-v8a.apk">
+        <a class="btn btn-lg btn-primary" data-dl="arm64-v8a" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.1/CurSimple-arm64-v8a.apk">
           <svg><use href="#i-download"/></svg><span><span data-i18n="hero.download">下载安装包</span><small data-dl-meta data-i18n="hero.downloadMeta">arm64 · 适合绝大多数手机</small></span>
         </a>
-        <a class="btn btn-lg btn-ghost" href="#download" data-i18n="hero.otherDownloads">其他版本与扫码下载</a>
+        <a class="btn btn-lg btn-ghost" href="#download" data-i18n="hero.otherDownloads">选择架构或下载线路</a>
       </div>
       <ul class="hero-meta">
         <li><svg><use href="#i-spark"/></svg><span data-channel-label data-i18n="channel.stable">最新正式版</span></li>
@@ -131,49 +132,37 @@
       </ul>
     </div>
 
-    <div class="hero-visual">
-      <div class="phone phone-hero"><img src="assets/shots/week.webp" alt="课简周视图" width="540" height="1200" fetchpriority="high" data-i18n-alt="shot.week"></div>
-      <div class="float f-capsule"><svg><use href="#i-cal"/></svg><span data-i18n="hero.classTime">10:00 上课</span></div>
-      <div class="float f-notice">
-        <img src="assets/icon.png" alt="" width="40" height="40">
-        <div><small data-i18n="hero.startsIn">50 分钟后上课</small><b data-i18n="hero.physics">大学物理</b><span data-i18n="hero.classPlace">10:00-11:40 · 格物楼D210</span></div>
-      </div>
-      <div class="float f-widget"><img src="assets/shots/widget-next.webp" alt="下一节课小组件" width="660" height="324" data-i18n-alt="shot.nextWidget"></div>
-    </div>
+    <figure class="hero-visual">
+      <div class="phone phone-hero"><img src="assets/shots/zh-CN/week.webp" data-shot-name="week" alt="课简周视图" width="720" height="1600" fetchpriority="high" data-i18n-alt="shot.week"></div>
+      <div class="float f-widget"><img src="assets/shots/zh-CN/widget-today.webp" data-shot-name="widget-today" alt="今日课表小组件" width="720" height="455" data-i18n-alt="shot.todayWidget"></div>
+      <figcaption class="shot-caption" data-i18n="preview.caption">应用实拍 · 使用演示课表与笔记</figcaption>
+    </figure>
   </div>
-</section>
-
-<section class="wrap stats reveal">
-  <div><b data-i18n="stats.oneTap">1 键</b><span data-i18n="stats.import">登录教务导入课表</span></div>
-  <div><b data-i18n="stats.reminderCount">3 种</b><span data-i18n="stats.reminders">上课提醒样式</span></div>
-  <div><b data-i18n="stats.widgetCount">5 款</b><span data-i18n="widget.title">桌面小组件</span></div>
-  <div><b>300%</b><span data-i18n="stats.zoom">双指缩放课表</span></div>
 </section>
 
 <section class="feature" id="schedule">
   <div class="wrap feature-in">
     <div class="feature-media reveal">
-      <div class="tabs" role="tablist">
-        <button class="on" data-shot="assets/shots/week.webp" data-i18n="schedule.week">周视图</button>
-        <button data-shot="assets/shots/day.webp" data-i18n="schedule.day">日视图</button>
-        <button data-shot="assets/shots/zoom.webp" data-i18n="schedule.zoom">双指缩放</button>
-        <button data-shot="assets/shots/library.webp" data-i18n="schedule.library">管理列表</button>
-        <button data-shot="assets/shots/agenda.png" data-i18n="schedule.agenda">今日概览</button>
+      <div class="tabs" role="group" aria-label="课表预览" data-i18n-aria-label="shot.schedule">
+        <button class="on" data-shot="week" aria-pressed="true" data-i18n="schedule.week">周视图</button>
+        <button data-shot="day" aria-pressed="false" data-i18n="schedule.day">日视图</button>
+        <button data-shot="zoom" aria-pressed="false" data-i18n="schedule.zoom">双指缩放</button>
+        <button data-shot="library" aria-pressed="false" data-i18n="schedule.library">管理列表</button>
       </div>
-      <div class="phone"><img id="scheduleShot" src="assets/shots/week.webp" alt="课表截图" width="540" height="1200" loading="lazy" data-i18n-alt="shot.schedule"></div>
+      <div class="phone"><img id="scheduleShot" src="assets/shots/zh-CN/week.webp" data-shot-name="week" alt="课表截图" width="720" height="1600" loading="lazy" data-i18n-alt="shot.schedule"></div>
     </div>
     <div class="feature-text reveal">
       <span class="kicker k-green"><svg><use href="#i-grid"/></svg><span data-i18n="nav.schedule">课表</span></span>
-      <h2><span data-i18n="schedule.title">一整周的课，</span><br><span data-i18n="schedule.tagline">一屏看完</span></h2>
-      <p class="sub" data-i18n="schedule.description">节次平铺进一屏，不用上下滑；想看细节就双指放大。</p>
+      <h2><span data-i18n="schedule.title">周课表与日安排</span><br><span data-i18n="schedule.tagline">课程和事务一起看</span></h2>
+      <p class="sub" data-i18n="schedule.description">用周视图查看课程分布，切到日视图看具体时间与当天事项。双指放大查看拥挤的节次。</p>
       <ul class="points">
-        <li><b data-i18n="schedule.viewsTitle">周视图 / 日视图</b><span data-i18n="schedule.views">周视图一屏看全，日视图左右滑切换日期</span></li>
+        <li><b data-i18n="schedule.viewsTitle">周视图 / 日视图</b><span data-i18n="schedule.views">日视图左右滑动换日，长按课程打开编辑和调课操作。</span></li>
         <li><b data-i18n="schedule.agendaTitle">今日概览与时间线</b><span data-i18n="schedule.agendaDescription">今天的日视图显示当前 / 下一节课与上下课倒计时，点开查看全天安排和冲突</span></li>
         <li><b data-i18n="schedule.eventsTitle">把自己的事排进去</b><span data-i18n="schedule.events">组会、社团、约球按真实时间排进课表，撞课时并排显示</span></li>
         <li><b data-i18n="schedule.zoom">双指缩放</b><span data-i18n="schedule.zoomDescription">放大到 300% 任意拖动，表头与节次栏冻结在边上</span></li>
-        <li><b data-i18n="schedule.changesTitle">调课停课随手改</b><span data-i18n="schedule.changes">长按卡片拖到别的日子；也能整天调休、单停一门课</span></li>
+        <li><b data-i18n="schedule.changesTitle">临时调课与停课</b><span data-i18n="schedule.changes">支持单次停课、节次调整和整天调休。</span></li>
         <li><b data-i18n="schedule.weeksTitle">单双周与连堂</b><span data-i18n="schedule.weeks">任意周次组合，连堂课渲染成整块</span></li>
-        <li><b data-i18n="schedule.holidaysTitle">节假日自动更新</b><span data-i18n="schedule.holidays">放假与调休联网静默同步，也可手动补</span></li>
+        <li><b data-i18n="schedule.holidaysTitle">节假日与调休</b><span data-i18n="schedule.holidays">可查看内置节假日，也能手动补充学校自己的安排。</span></li>
       </ul>
     </div>
   </div>
@@ -183,13 +172,13 @@
   <div class="wrap feature-in rev">
     <div class="feature-media reveal">
       <div class="duo">
-        <div class="card-img"><img src="assets/shots/color-picker.webp" alt="调色盘" width="720" height="1071" loading="lazy" data-i18n-alt="shot.colors"></div>
-        <div class="card-img"><img src="assets/shots/schedule-events.webp" alt="课表上的事务" width="720" height="839" loading="lazy" data-i18n-alt="shot.events"></div>
+        <div class="card-img"><img src="assets/shots/zh-CN/color-picker.webp" data-shot-name="color-picker" alt="调色盘" width="720" height="1600" loading="lazy" data-i18n-alt="shot.colors"></div>
+        <div class="card-img"><img src="assets/shots/zh-CN/library.webp" data-shot-name="library" alt="管理列表中的事务" width="720" height="1600" loading="lazy" data-i18n-alt="shot.events"></div>
       </div>
     </div>
     <div class="feature-text reveal">
       <span class="kicker k-pink"><svg><use href="#i-palette"/></svg><span data-i18n="look.label">外观</span></span>
-      <h2><span data-i18n="look.title">好看，</span><br><span data-i18n="look.tagline">也按你的喜好来</span></h2>
+      <h2><span data-i18n="look.title">课表外观</span><br><span data-i18n="look.tagline">颜色、节次和背景</span></h2>
       <p class="sub" data-i18n="look.description">从主题色到每一条网格线，都能自己调。</p>
       <ul class="points">
         <li><b data-i18n="look.paletteTitle">全局调色盘</b><span data-i18n="look.palette">文字、表头、卡片、网格线、主题色，拖色块就能选</span></li>
@@ -203,17 +192,17 @@
 <section class="feature" id="memo">
   <div class="wrap feature-in">
     <div class="feature-media reveal">
-      <div class="phone"><img src="assets/shots/memo-search.png" alt="备忘录全文检索 · 演示数据" width="1080" height="2400" loading="lazy" data-i18n-alt="shot.memo"></div>
+      <div class="phone"><img src="assets/shots/zh-CN/memo-detail.webp" data-shot-name="memo-detail" alt="备忘录详情与内嵌附件" width="720" height="1600" loading="lazy" data-i18n-alt="shot.memoDetail"></div>
     </div>
     <div class="feature-text reveal">
       <span class="kicker k-yellow"><svg><use href="#i-note"/></svg><span data-i18n="nav.memo">备忘录</span></span>
-      <h2><span data-i18n="memo.title">每门课，</span><br><span data-i18n="memo.tagline">一个笔记本</span></h2>
-      <p class="sub" data-i18n="memo.description">作业、实验报告、考试范围，记在对应的课下面。</p>
+      <h2><span data-i18n="memo.title">课程笔记与清单</span><br><span data-i18n="memo.tagline">复习资料随课整理</span></h2>
+      <p class="sub" data-i18n="memo.description">按课程整理笔记，也可以记录独立事项。用待办筛选关注当天到期和已逾期的内容。</p>
       <ul class="points">
         <li><b data-i18n="memo.searchTitle">笔记内容一搜就到</b><span data-i18n="memo.search">跨笔记本检索标题、完整正文和课程信息，已完成笔记也能找到；清空后恢复原筛选</span></li>
         <li><b data-i18n="memo.checklistTitle">清单与进度</b><span data-i18n="memo.checklist">复选框清单在卡片上直接勾，进度一目了然</span></li>
         <li><b data-i18n="memo.priorityTitle">优先级与截止时间</b><span data-i18n="memo.priority">要紧的置顶，总览里看到待办、今天到期与已逾期</span></li>
-        <li><b data-i18n="memo.editorTitle">所见即所得</b><span data-i18n="memo.editor">列表、标题、引用、粗体编辑时直接渲染</span></li>
+        <li><b data-i18n="memo.editorTitle">图文编辑</b><span data-i18n="memo.editor">支持本地图片、标题、清单、引用、链接、撤销与重做。</span></li>
       </ul>
     </div>
   </div>
@@ -223,37 +212,30 @@
   <div class="wrap feature-in rev">
     <div class="feature-media reveal">
       <div class="stack">
-        <div class="phone"><img src="assets/shots/notice.webp" alt="上课提醒悬浮窗" width="540" height="1200" loading="lazy" data-i18n-alt="shot.notice"></div>
-        <div class="card-img stack-top"><img src="assets/shots/live-update.webp" alt="状态栏上课胶囊" width="720" height="433" loading="lazy" data-i18n-alt="reminder.liveTitle"></div>
+        <div class="phone"><img src="assets/shots/zh-CN/reminder.webp" data-shot-name="reminder" alt="提醒与上课闹钟设置" width="720" height="1600" loading="lazy" data-i18n-alt="shot.reminderSettings"></div>
       </div>
     </div>
     <div class="feature-text reveal">
       <span class="kicker k-blue"><svg><use href="#i-bell"/></svg><span data-i18n="nav.reminder">提醒</span></span>
-      <h2><span data-i18n="reminder.title">快上课了，</span><br><span data-i18n="reminder.tagline">它会先叫你</span></h2>
-      <p class="sub" data-i18n="reminder.description">课名、时间、教室一起弹出来，锁屏和状态栏上都看得到。</p>
+      <h2><span data-i18n="reminder.title">上课通知与闹钟</span><br><span data-i18n="reminder.tagline">按课程提前安排</span></h2>
+      <p class="sub" data-i18n="reminder.description">可按课程或节次设置提前时间、铃声与节假日例外。首次使用按提示检查通知和精确闹钟权限。</p>
       <ul class="points">
-        <li><b data-i18n="reminder.stylesTitle">三种提醒样式</b><span data-i18n="reminder.styles">系统原生、品牌卡片、毛玻璃悬浮窗，滑一下就收起</span></li>
+        <li><b data-i18n="reminder.stylesTitle">系统通知与悬浮提醒</b><span data-i18n="reminder.styles">默认使用系统通知，可按设备能力启用悬浮提醒。</span></li>
         <li><b data-i18n="reminder.liveTitle">状态栏上课胶囊</b><span data-i18n="reminder.live">支持的系统可展示状态栏实时提醒或焦点通知，效果由设备能力、通知权限与渠道设置决定</span></li>
         <li><b data-i18n="reminder.missedTitle">课前补发</b><span data-i18n="reminder.missed">打开 App 时可补发尚未开始课程的漏过提醒</span></li>
         <li><b data-i18n="reminder.recoveryTitle">后台巡检</b><span data-i18n="reminder.recovery">按系统允许的后台策略检查并补挂提醒与闹钟，可在设置中调整守护方式</span></li>
-        <li><b data-i18n="reminder.rulesTitle">按节次定闹钟</b><span data-i18n="reminder.rules">「节次 + 条件 + 动作」规则生成闹钟，早八不再睡过</span></li>
+        <li><b data-i18n="reminder.rulesTitle">按节次定闹钟</b><span data-i18n="reminder.rules">按星期、学期和节次设置闹钟条件。</span></li>
         <li><b data-i18n="reminder.holidaysTitle">假日闹钟按规则跳过</b><span data-i18n="reminder.holidays">单个闹钟可选择「节假日也响」，手动静音日期仍优先</span></li>
         <li><b data-i18n="reminder.silenceTitle">上课自动静音</b><span data-i18n="reminder.silence">按作息进出静音，下课恢复原来的铃声模式</span></li>
-        <li><b data-i18n="reminder.permissionsTitle">机型放行引导</b><span data-i18n="reminder.permissions">按这台手机列出要打开的权限，点一下直达系统设置</span></li>
+        <li><b data-i18n="reminder.permissionsTitle">分步检查权限</b><span data-i18n="reminder.permissions">首次引导可跳过，也可在设置里补开权限。</span></li>
       </ul>
     </div>
   </div>
 </section>
 
-<section class="feature" id="alarm">
-  <div class="wrap feature-in">
-    <div class="feature-media reveal">
-      <div class="duo alarm-shots">
-        <div class="phone"><img src="assets/shots/alarm-ringing.png" alt="早上 07:45 的上课闹钟 · 演示数据" width="1080" height="2400" loading="lazy" data-i18n-alt="shot.alarm"></div>
-        <div class="phone"><img src="assets/shots/system-clock.png" alt="写入明天 07:45 和 09:45 的系统时钟 · 演示数据" width="1080" height="2400" loading="lazy" data-i18n-alt="shot.systemClock"></div>
-      </div>
-    </div>
-    <div class="feature-text reveal">
+<section class="more" id="alarm">
+  <div class="wrap">
+<div class="feature-text reveal">
       <span class="kicker k-blue"><svg><use href="#i-bell"/></svg><span data-i18n="alarm.label">闹钟</span></span>
       <h2><span data-i18n="alarm.title">明天的闹钟，</span><br><span data-i18n="alarm.tagline">也能交给系统时钟</span></h2>
       <p class="sub" data-i18n="alarm.description">在闹钟页手动写入明天的安排，再到手机时钟里核对。</p>
@@ -270,24 +252,20 @@
   <div class="wrap feature-in">
     <div class="feature-media reveal">
       <div class="desktop">
-        <img class="w" src="assets/shots/calendar-widget.png" alt="课程日历小组件 · 周课表演示数据" width="928" height="1007" loading="lazy" data-i18n-alt="shot.calendarWidget">
-        <img class="w" src="assets/shots/pending-widget.png" alt="待完成小组件 · 演示数据" width="928" height="665" loading="lazy" data-i18n-alt="shot.pendingWidget">
-        <div class="row">
-          <img class="w w-next" src="assets/shots/widget-next.webp" alt="下一节课小组件" width="660" height="324" loading="lazy" data-i18n-alt="shot.nextWidget">
-          <img class="w w-rem" src="assets/shots/widget-reminder.webp" alt="提醒小组件" width="660" height="287" loading="lazy" data-i18n-alt="shot.reminderWidget">
-        </div>
+        <img class="w" src="assets/shots/zh-CN/widget-calendar.webp" data-shot-name="widget-calendar" alt="课程日历小组件 · 周课表演示数据" width="720" height="1046" loading="lazy" data-i18n-alt="shot.calendarWidget">
+        <img class="w" src="assets/shots/zh-CN/widget-today.webp" data-shot-name="widget-today" alt="今日课表小组件" width="720" height="455" loading="lazy" data-i18n-alt="shot.todayWidget">
       </div>
     </div>
     <div class="feature-text reveal">
       <span class="kicker k-green"><svg><use href="#i-widget"/></svg><span data-i18n="widget.title">桌面小组件</span></span>
-      <h2><span data-i18n="widget.heading">不用打开，</span><br><span data-i18n="widget.tagline">桌面就能看</span></h2>
+      <h2><span data-i18n="widget.heading">课表放到桌面</span><br><span data-i18n="widget.tagline">一天和一周都能看</span></h2>
       <p class="sub" data-i18n="widget.description">今日课表、下一节课、提醒、课程日历和笔记待办，再加上已安装组件自带的小组件。</p>
       <ul class="points">
-        <li><b data-i18n="widget.calendarTitle">课程日历</b><span data-i18n="widget.calendar">周课表与月历随时切换，查看课程、考试、事务和休息日；点日期打开对应课表</span></li>
+        <li><b data-i18n="widget.calendarTitle">课程日历</b><span data-i18n="widget.calendar">周课表和月历可切换，点日期打开对应课表。</span></li>
         <li><b data-i18n="widget.pendingTitle">组件自带小组件</b><span data-i18n="widget.pending">安装并启用声明了小组件的组件后即可添加；名称、界面和内容规则由对应组件管理，点开回到来源组件</span></li>
         <li><b data-i18n="widget.refreshTitle">课时刷新</b><span data-i18n="widget.refresh">按课前、上课、下课等边界更新，实际及时性受桌面和后台限制影响</span></li>
-        <li><b data-i18n="widget.recoveryTitle">多种刷新机制</b><span data-i18n="widget.recovery">系统周期、WorkManager、闹钟守护链与节次对齐刷新</span></li>
-        <li><b data-i18n="widget.openTitle">点哪都能进</b><span data-i18n="widget.open">点卡片空白处也能直接打开 App</span></li>
+        <li><b data-i18n="widget.recoveryTitle">从桌面添加</b><span data-i18n="widget.recovery">在桌面长按空白处打开小组件选择器，查找课简。实际大小和刷新取决于桌面与后台设置。</span></li>
+        <li><b data-i18n="widget.openTitle">桌面待办</b><span data-i18n="widget.open">在笔记待办小组件勾选完成，或打开迷你编辑窗口。</span></li>
       </ul>
     </div>
   </div>
@@ -296,7 +274,7 @@
 <section class="feature alt" id="market">
   <div class="wrap feature-in rev">
     <div class="feature-media reveal">
-      <div class="phone"><img src="assets/shots/plugin-market.png" alt="插件与组件双市场、已安装入口和搜索" width="1080" height="2400" loading="lazy" data-i18n-alt="shot.market"></div>
+      <div class="phone"><img src="assets/shots/zh-CN/market.webp" data-shot-name="market" alt="插件与组件双市场、已安装入口和搜索" width="720" height="1600" loading="lazy" data-i18n-alt="shot.market"></div>
     </div>
     <div class="feature-text reveal">
       <span class="kicker k-green"><svg><use href="#i-plug"/></svg><span data-i18n="market.label">插件与组件</span></span>
@@ -344,7 +322,7 @@
     <div class="sec-head reveal">
       <span class="kicker k-green"><svg><use href="#i-plug"/></svg><span data-i18n="schools.label">插件导课</span></span>
       <h2 data-i18n="schools.title">登录教务，一键导入课表</h2>
-      <p class="sub" data-i18n="schools.description">每所学校由独立插件适配，学校系统改版只需更新插件，不必等应用发版。</p>
+      <p class="sub" data-i18n="schools.description">在应用内搜索学校并选择对应插件。教务系统改版时，插件可单独更新。</p>
     </div>
 
     <div class="schools reveal">
@@ -361,12 +339,12 @@
     </div>
 
     <div class="import-ways reveal">
-      <p data-i18n="schools.alternatives">学校还没适配？这些方式也能把课表搬进来：</p>
+      <p data-i18n="schools.alternatives">找不到专用插件时，也可尝试通用教务导入或使用以下方式。</p>
       <ul>
         <li><svg><use href="#i-plus"/></svg><span data-i18n="schools.manual">手动添加课程</span></li>
         <li><svg><use href="#i-qr"/></svg><span data-i18n="schools.share">二维码 / 口令互传</span></li>
         <li><svg><use href="#i-scan"/></svg><span data-i18n="schools.ai">AI 识别课表截图</span></li>
-        <li><svg><use href="#i-layers"/></svg><span data-i18n="schools.json">导入 JSON 备份</span></li>
+        <li><svg><use href="#i-layers"/></svg><span data-i18n="schools.json">通用教务导入</span></li>
       </ul>
     </div>
     <div class="component-bottom reveal"><p data-i18n="schools.catalogHint">在课简「从教务系统导课」中搜索学校名即可安装对应插件。已适配的学校和插件仓库都在插件收录里，也可以从那里提交你写的插件。</p><a class="btn btn-md btn-primary" href="https://cursimple.github.io/cursimple-plugins/" data-i18n="schools.browse">浏览插件收录</a></div>
@@ -377,7 +355,7 @@
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="kicker k-blue"><svg><use href="#i-spark"/></svg><span data-i18n="more.label">还有这些</span></span>
-      <h2 data-i18n="more.title">细节都替你想好了</h2>
+      <h2 data-i18n="more.title">分享、备份与设置</h2>
     </div>
     <div class="bento reveal">
       <div class="tile t-wide t-settings">
@@ -386,12 +364,12 @@
           <h3 data-i18n="more.searchTitle">设置一搜就到</h3>
           <p data-i18n="more.search">按名称、页面、关键词直达任意设置；「常用」放哪几项自己定，长按拖进来即可。</p>
         </div>
-        <img src="assets/shots/settings.webp" alt="设置页" width="540" height="1200" loading="lazy" data-i18n-alt="shot.settings">
+        <img src="assets/shots/zh-CN/settings.webp" data-shot-name="settings" alt="设置页" width="720" height="1600" loading="lazy" data-i18n-alt="shot.settings">
       </div>
       <div class="tile">
         <svg class="ti"><use href="#i-cloud"/></svg>
-        <h3 data-i18n="more.backupTitle">备份不丢</h3>
-        <p data-i18n="more.backup">本地 JSON 备份，或同步到任意 WebDAV，事务与备忘录一起带走。</p>
+        <h3 data-i18n="more.backupTitle">本地备份与 WebDAV</h3>
+        <p data-i18n="more.backup">导出本地 ZIP 或备份到自己的 WebDAV。恢复之前可以查看变更摘要。</p>
       </div>
       <div class="tile">
         <svg class="ti"><use href="#i-cal"/></svg>
@@ -411,18 +389,18 @@
       <div class="tile">
         <svg class="ti"><use href="#i-globe"/></svg>
         <h3 data-i18n="more.languageTitle">语言与时区</h3>
-        <p data-i18n="more.language">简 / 繁 / English 应用内即时切换；时区可独立设置，跨时区上网课也不乱。</p>
+        <p data-i18n="more.language">应用内支持简体中文、繁體中文和 English，可单独设置课表时区。</p>
       </div>
       <div class="tile">
         <svg class="ti"><use href="#i-refresh"/></svg>
         <h3 data-i18n="more.updateTitle">应用内更新</h3>
-        <p data-i18n="more.update">发现新版直接下载安装，走国内加速线路；更新后翻页看本版亮点。</p>
+        <p data-i18n="more.update">在「关于」检查并查看更新内容，按需下载新版。测试版更新可以单独开启。</p>
       </div>
       <div class="tile t-bar">
         <svg class="ti"><use href="#i-github"/></svg>
         <div>
-          <h3 data-i18n="more.privacyTitle">开源，也不追踪你</h3>
-          <p data-i18n="more.privacyDescription">代码全部公开在 GitHub；没有统计与广告 SDK，不用注册账号，课表只存在你自己的手机上。</p>
+          <h3 data-i18n="more.privacyTitle">数据存放与账号权限</h3>
+          <p data-i18n="more.privacyDescription">无需注册课简账号，课表与笔记默认保存于本机。教务登录、WebDAV、AI 识图和消息转发按所选功能连接相应服务。</p>
         </div>
       </div>
     </div>
@@ -435,11 +413,25 @@
       <h2 data-i18n="steps.title">四步上手</h2>
     </div>
     <ol class="steps reveal">
-      <li><i>1</i><b data-i18n="steps.termTitle">设置开学日期</b><span data-i18n="steps.term">课表页顶部的提示按钮，或侧边栏进入</span></li>
-      <li><i>2</i><b data-i18n="steps.pluginTitle">安装学校插件</b><span data-i18n="steps.plugin">在「插件」页的插件市场里找到你的学校</span></li>
-      <li><i>3</i><b data-i18n="steps.loginTitle">登录教务同步</b><span data-i18n="steps.login">按插件提示登录，课表自动导入</span></li>
-      <li><i>4</i><b data-i18n="steps.notificationTitle">放行通知</b><span data-i18n="steps.notification">设置 › 上课通知 › 通知弹出引导，照清单打开</span></li>
+      <li><i>1</i><b data-i18n="steps.termTitle">设置开学日期</b><span data-i18n="steps.term">先设置学期、开学日期和作息，再核对当前教学周。</span></li>
+      <li><i>2</i><b data-i18n="steps.pluginTitle">安装学校插件</b><span data-i18n="steps.plugin">在课表中选择「从教务系统导课」并搜索学校。</span></li>
+      <li><i>3</i><b data-i18n="steps.loginTitle">登录教务同步</b><span data-i18n="steps.login">按插件提示登录并检查导入结果。没有专用插件时，可试通用导入。</span></li>
+      <li><i>4</i><b data-i18n="steps.notificationTitle">检查提醒权限</b><span data-i18n="steps.notification">在「设置 → 权限」核对通知和精确闹钟。</span></li>
     </ol>
+  </div>
+</section>
+
+<section class="components-sec" id="preview">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 data-i18n="preview.title">1.0.1 新功能</h2>
+      <p class="sub" data-i18n="preview.description">体验备忘录附件和提醒、按日期排课，以及更大的桌面小组件。</p>
+    </div>
+    <div class="preview-grid reveal">
+      <article><h3 data-i18n="preview.scheduleTitle">按日期调整课程</h3><p data-i18n="preview.schedule">跨月选择日期，分别设置节次，保留教师与地点；支持复制课程和考试。</p></article>
+      <article><h3 data-i18n="preview.memoTitle">备忘录附件与多次提醒</h3><p data-i18n="preview.memo">在一条笔记设置多个日期或周期提醒。应用内预览 PDF、Word，播放常见音视频；Excel、PPT 可查看文件详情并交给其他应用打开。</p></article>
+      <article><h3 data-i18n="preview.widgetTitle">桌面尺寸、背景与更新提醒</h3><p data-i18n="preview.widget">今日课表默认 4×2，迷你总课表默认 4×5。课表可用 GIF 背景，小组件背景单独设置。发现更新时默认显示红点，可在「关于」开启弹窗。</p></article>
+    </div>
   </div>
 </section>
 
@@ -449,17 +441,16 @@
       <div class="dl-main">
         <img class="dl-icon" src="assets/icon.png" alt="" width="84" height="84">
         <h2 data-i18n="download.title">下载课简</h2>
-        <p class="dl-ver"><b data-ver>v1.0.0</b><span data-channel-label data-i18n="channel.stable">最新正式版</span><span data-date></span><a href="#changelog" class="dl-notes" data-changelog><span data-i18n="download.notes">更新内容</span><svg><use href="#i-right"/></svg></a></p>
-        <p class="beta-line" data-channel="beta" data-i18n="channel.betaLine">最新测试版：v0.8.2</p>
+        <p class="dl-ver"><b data-ver>v1.0.1</b><span data-channel-label data-i18n="channel.stable">最新正式版</span><span data-date></span><a href="#changelog" class="dl-notes" data-changelog><span data-i18n="download.notes">更新内容</span><svg><use href="#i-right"/></svg></a></p>
         <p class="beta-line" id="betaLine" data-channel="beta"><span data-i18n="channel.betaPrefix">最新测试版：</span><a href="https://github.com/cursimple/cursimple-app/releases/tag/v0.8.2" target="_blank" rel="noopener">v0.8.2</a></p>
-        <p class="beta-line" data-i18n="download.betaNotice">0.7.4 与 0.7.9 均为测试版。</p>
+        <p class="beta-line" data-i18n="download.betaNotice">想尝鲜可在历史版本中选择测试版。</p>
 
-        <div class="route" role="radiogroup" aria-label="下载线路" data-i18n-aria-label="download.route">
-          <button class="on" data-route="mirror" data-i18n="download.mirror">国内加速</button>
-          <button data-route="github" data-i18n="download.github">GitHub 直连</button>
+        <div class="route" role="group" aria-label="下载线路" data-i18n-aria-label="download.route">
+          <button class="on" aria-pressed="true" data-route="mirror" data-i18n="download.mirror">国内加速</button>
+          <button aria-pressed="false" data-route="github" data-i18n="download.github">GitHub 直连</button>
         </div>
 
-        <a class="btn btn-xl btn-primary" data-dl="arm64-v8a" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.0/CurSimple-arm64-v8a.apk">
+        <a class="btn btn-xl btn-primary" data-dl="arm64-v8a" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.1/CurSimple-arm64-v8a.apk">
           <svg><use href="#i-download"/></svg><span><span data-i18n="download.arm64">下载 arm64 版</span><small data-dl-meta data-i18n="download.arm64Meta">推荐 · 绝大多数手机选这个</small></span>
         </a>
 
@@ -468,16 +459,16 @@
         <details class="abis">
           <summary data-i18n="download.architectures">其他架构安装包</summary>
           <ul id="abiList">
-            <li><a data-dl="universal" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.0/CurSimple-universal.apk"><b data-i18n="download.universal">通用版 universal</b><span data-i18n="download.universalDescription">不确定手机架构时选这个</span><em data-size="universal" data-i18n="download.sizePending">大小待获取</em></a></li>
-            <li><a data-dl="armeabi-v7a" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.0/CurSimple-armeabi-v7a.apk"><b>armeabi-v7a</b><span data-i18n="download.arm32Description">较旧的 32 位手机</span><em data-size="armeabi-v7a" data-i18n="download.sizePending">大小待获取</em></a></li>
-            <li><a data-dl="x86_64" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.0/CurSimple-x86_64.apk"><b>x86_64</b><span data-i18n="download.intelDescription">Intel 设备与模拟器</span><em data-size="x86_64" data-i18n="download.sizePending">大小待获取</em></a></li>
-            <li><a data-dl="x86" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.0/CurSimple-x86.apk"><b>x86</b><span data-i18n="download.intel32Description">32 位 Intel 设备</span><em data-size="x86" data-i18n="download.sizePending">大小待获取</em></a></li>
+            <li><a data-dl="universal" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.1/CurSimple-universal.apk"><b data-i18n="download.universal">通用版 universal</b><span data-i18n="download.universalDescription">不确定手机架构时选这个</span><em data-size="universal" data-i18n="download.sizePending">大小待获取</em></a></li>
+            <li><a data-dl="armeabi-v7a" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.1/CurSimple-armeabi-v7a.apk"><b>armeabi-v7a</b><span data-i18n="download.arm32Description">较旧的 32 位手机</span><em data-size="armeabi-v7a" data-i18n="download.sizePending">大小待获取</em></a></li>
+            <li><a data-dl="x86_64" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.1/CurSimple-x86_64.apk"><b>x86_64</b><span data-i18n="download.intelDescription">Intel 设备与模拟器</span><em data-size="x86_64" data-i18n="download.sizePending">大小待获取</em></a></li>
+            <li><a data-dl="x86" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.1/CurSimple-x86.apk"><b>x86</b><span data-i18n="download.intel32Description">32 位 Intel 设备</span><em data-size="x86" data-i18n="download.sizePending">大小待获取</em></a></li>
           </ul>
         </details>
 
         <p class="dl-links">
           <a href="https://github.com/cursimple/cursimple-app/releases" target="_blank" rel="noopener" data-i18n="download.history">历史版本与测试版</a>
-          <a data-release-link href="https://github.com/cursimple/cursimple-app/releases/tag/v1.0.0" target="_blank" rel="noopener" data-i18n="download.changelog">更新日志</a>
+          <a data-release-link href="https://github.com/cursimple/cursimple-app/releases/tag/v1.0.1" target="_blank" rel="noopener" data-i18n="download.changelog">更新日志</a>
           <a href="https://github.com/cursimple/cursimple-app" target="_blank" rel="noopener" data-i18n="download.source">源代码</a>
         </p>
       </div>
@@ -489,8 +480,16 @@
 
     <div class="faq reveal">
       <details>
+        <summary data-i18n="faq.harmonyTitle">鸿蒙桌面在哪里找小组件？</summary>
+        <p data-i18n="faq.harmony">若设备支持 Android 应用和窗口小工具，在桌面双指捏合，打开「卡片 → 全部卡片」，滑到最下方的「插件」查找课简。部分版本显示为「窗口小工具」。原生 HarmonyOS NEXT 需要支持的原生版本。</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.upgradeTitle">更新时需要先卸载吗？</summary>
+        <p data-i18n="faq.upgrade">同包名、同签名的较新版本通常可直接覆盖安装。更换签名或降级前先在设置中导出本地备份。</p>
+      </details>
+      <details>
         <summary data-i18n="faq.archTitle">该下载哪个安装包？</summary>
-        <p data-i18n="faq.arch">绝大多数手机选 arm64 版。实在不确定就下载通用版 universal，体积稍大但所有设备都能装。</p>
+        <p data-i18n="faq.arch">大多数手机选 arm64。无法确认架构时，选含多种架构的 universal 包。需要 Android 7.0 或更高版本。</p>
       </details>
       <details>
         <summary data-i18n="faq.installTitle">安装时提示「未知来源」或「有风险」？</summary>
@@ -498,11 +497,11 @@
       </details>
       <details>
         <summary data-i18n="faq.reminderTitle">上课提醒没有弹出来？</summary>
-        <p data-i18n="faq.reminder">国内厂商对后台限制较严。打开「设置 › 上课通知 › 通知弹出引导」，按清单逐项放行（通知、悬浮横幅、悬浮窗、后台弹出等）即可。</p>
+        <p data-i18n="faq.reminder">在「设置 → 权限」检查系统通知、通知渠道和精确闹钟，再查看省电限制与勿扰模式。</p>
       </details>
       <details>
         <summary data-i18n="faq.schoolTitle">我的学校还不支持，怎么办？</summary>
-        <p><span data-i18n="faq.schoolIntro">可以先手动添加、用二维码或 AI 识图导入。如果你会一点 JavaScript，欢迎参考</span><a href="https://github.com/cursimple/cursimple-app/blob/main/docs/plugin-system.md" target="_blank" rel="noopener" data-i18n="faq.pluginGuide">插件开发指南</a><span data-i18n="faq.schoolEnd">为自己的学校写一个插件。</span></p>
+        <p><span data-i18n="faq.schoolIntro">可用通用教务导入、手动添加或二维码。AI 识图需配置服务。编写学校插件请参考</span><a href="https://github.com/cursimple/cursimple-app/blob/main/docs/plugin-system.md" target="_blank" rel="noopener" data-i18n="faq.pluginGuide">插件开发指南</a><span data-i18n="faq.schoolEnd">为自己的学校写一个插件。</span></p>
       </details>
     </div>
   </div>
@@ -530,7 +529,7 @@
     <header class="sheet-head">
       <img src="assets/icon.png" alt="" width="46" height="46">
       <div>
-        <h3 id="clTitle"><span data-ver>v1.0.0</span> <span data-i18n="notes.title">更新公告</span></h3>
+        <h3 id="clTitle"><span data-ver>v1.0.1</span> <span data-i18n="notes.title">更新公告</span></h3>
         <p id="clMeta" data-i18n="channel.stable">最新正式版</p>
       </div>
       <button class="icon-btn sheet-x" data-close aria-label="关闭" data-i18n-aria-label="common.close"><svg><use href="#i-close"/></svg></button>
@@ -547,14 +546,14 @@
         <button class="nav-arrow" id="clNext" aria-label="下一页" data-i18n-aria-label="notes.next"><svg><use href="#i-right"/></svg></button>
       </div>
       <div class="sheet-act">
-        <a class="btn btn-ghost btn-md" id="clGithub" data-release-link href="https://github.com/cursimple/cursimple-app/releases/tag/v1.0.0" target="_blank" rel="noopener"><span data-i18n="notes.full">完整说明</span><svg><use href="#i-ext"/></svg></a>
-        <a class="btn btn-primary btn-md" data-dl="arm64-v8a" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.0/CurSimple-arm64-v8a.apk"><svg><use href="#i-download"/></svg><span data-i18n="download.now">立即下载</span></a>
+        <a class="btn btn-ghost btn-md" id="clGithub" data-release-link href="https://github.com/cursimple/cursimple-app/releases/tag/v1.0.1" target="_blank" rel="noopener"><span data-i18n="notes.full">完整说明</span><svg><use href="#i-ext"/></svg></a>
+        <a class="btn btn-primary btn-md" data-dl="arm64-v8a" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.1/CurSimple-arm64-v8a.apk"><svg><use href="#i-download"/></svg><span data-i18n="download.now">立即下载</span></a>
       </div>
     </footer>
   </div>
 </div>
 
-<div class="lightbox" id="lightbox" hidden>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="截图预览" data-i18n-aria-label="shot.gallery" hidden>
   <img alt="">
   <button class="icon-btn sheet-x" data-close aria-label="关闭" data-i18n-aria-label="common.close"><svg><use href="#i-close"/></svg></button>
 </div>

@@ -14,10 +14,10 @@ test('无正式版时使用 beta feed 的无后缀版本', () => {
   assert.equal(result.recommended.prerelease, true);
 });
 
-test('旧 stable feed 与 GitHub 误标的 0.7.4 都纠正为测试版', () => {
+test('旧 stable feed 与 GitHub 误标的 0.7.4 不会覆盖正式版', () => {
   const result = selectChannels({ stable: feed('v0.7.4', false, 30) }, [api('v0.7.4', false)]);
-  assert.equal(result.stable, null);
-  assert.equal(result.recommended.tag, 'v0.8.2');
+  assert.equal(result.stable.tag, STABLE_TAG);
+  assert.equal(result.recommended, result.stable);
 });
 
 test('旧 v0.7.5 仍纠正为测试版，不影响默认正式版', () => {
@@ -33,7 +33,7 @@ test('断网或 stable feed 无效时默认回退内置正式版', () => {
     assert.equal(result.recommended.tag, STABLE_TAG);
     assert.equal(result.recommended.prerelease, false);
     assert.equal(result.stable.tag, STABLE_TAG);
-    assert.equal(downloadUrl(result.recommended.tag, 'arm64-v8a'), 'https://github.com/cursimple/cursimple-app/releases/download/v1.0.0/CurSimple-arm64-v8a.apk');
+    assert.equal(downloadUrl(result.recommended.tag, 'arm64-v8a'), 'https://github.com/cursimple/cursimple-app/releases/download/v1.0.1/CurSimple-arm64-v8a.apk');
   }
 });
 
@@ -45,21 +45,21 @@ test('正式版被撤回（noRelease）时回退内置测试版，不再使用�
 });
 
 test('feed 中的正式版优先于内置版本', () => {
-  const result = selectChannels({ stable: feed('v1.0.1', false, 47) });
-  assert.equal(result.stable.tag, 'v1.0.1');
+  const result = selectChannels({ stable: feed('v1.0.2', false, 48) });
+  assert.equal(result.stable.tag, 'v1.0.2');
   assert.equal(result.recommended, result.stable);
 });
 
 test('测试版版本号更高时，主下载仍推荐正式版并保留两个渠道', () => {
-  const result = selectChannels({ stable: feed('v1.0.0', false, 46), beta: feed('v1.1.0', true, 50) });
-  assert.equal(result.stable.tag, 'v1.0.0');
+  const result = selectChannels({ stable: feed('v1.0.1', false, 47), beta: feed('v1.1.0', true, 50) });
+  assert.equal(result.stable.tag, 'v1.0.1');
   assert.equal(result.beta.tag, 'v1.1.0');
   assert.equal(result.recommended, result.stable);
 });
 
-test('旧 stable feed 较新时仍以 feed 中的正式版为默认', () => {
+test('旧 stable feed 不会把下载入口降回较早的版本', () => {
   const result = selectChannels({ stable: feed('v0.8.0', false, 40), beta: feed('v0.8.2', true, 41) });
-  assert.equal(result.stable.tag, 'v0.8.0');
+  assert.equal(result.stable.tag, STABLE_TAG);
   assert.equal(result.beta.tag, 'v0.8.2');
   assert.equal(result.recommended, result.stable);
 });

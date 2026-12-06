@@ -5,7 +5,7 @@
 })(globalThis, () => {
   const REPO = 'cursimple/cursimple-app';
   const CHANNEL_METADATA = {
-    stable: { tagName: 'v1.0.0', versionName: '1.0.0', versionCode: 46, prerelease: false, assets: [] },
+    stable: { tagName: 'v1.0.1', versionName: '1.0.1', versionCode: 47, prerelease: false, assets: [] },
     beta: { tagName: 'v0.8.2', versionName: '0.8.2', versionCode: 43, prerelease: true, assets: [] },
   };
   // Publisher correction marks legacy 0.7.4 metadata as prerelease.
@@ -56,8 +56,9 @@
       byTag.set(candidate.tag, { ...old, ...candidate, assets: mergedAssets });
     };
     add(normalize(CHANNEL_METADATA.beta));
-    // Built-in stable covers a missing or unusable stable feed; an explicit noRelease withdraws it.
-    add(normalize(feeds.stable) || (feeds.stable?.noRelease ? null : normalize(CHANNEL_METADATA.stable)));
+    // A cached feed may be older than this site's fallback. Only explicit withdrawal removes it.
+    if (!feeds.stable?.noRelease) add(normalize(CHANNEL_METADATA.stable));
+    add(normalize(feeds.stable));
     add(normalize(feeds.beta));
     for (const release of Array.isArray(apiReleases) ? apiReleases : []) add(normalize(release, true));
     const channels = { stable: null, beta: null };
