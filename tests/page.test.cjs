@@ -15,17 +15,17 @@ function element(dataset = {}) {
     classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c), toggle(c, on) { if (on) classes.add(c); else classes.delete(c); } },
     addEventListener(name, callback) { handlers.set(name, callback); },
     emit(name, event = {}) { handlers.get(name)?.(event); },
-    setAttribute(k, v) { attributes.set(k, v); }, getAttribute(k) { return attributes.get(k); }, focus() {},
+    setAttribute(k, v) { attributes.set(k, v); }, getAttribute(k) { return attributes.get(k); },
+    removeAttribute(key) { attributes.delete(key); delete this[key]; }, focus() {},
     scrollTo(options) { this.lastScroll = options; if (options.behavior === 'instant') this.scrollLeft = options.left; },
     contains() { return false; },
     querySelector() { return element(); },
   };
 }
 
-async function runPage({ stable, beta, api, order = [], language = 'zh-CN', notesFetch, mirrorFetch, saved = {}, timers = { setTimeout, clearTimeout } }) {
+async function runPage({ stable, api, order = ['stable', 'api'], language = 'zh-CN', notesFetch, mirrorFetch, saved = {}, timers = { setTimeout, clearTimeout } }) {
   const singles = new Map();
   const get = (selector) => {
-    if (selector === '[data-channel="stable"]') return null;
     if (!singles.has(selector)) singles.set(selector, element());
     return singles.get(selector);
   };
@@ -49,11 +49,11 @@ async function runPage({ stable, beta, api, order = [], language = 'zh-CN', note
     requests.push(url);
     if (notesFetch && /release-notes\//.test(url)) return notesFetch(url);
     if (mirrorFetch && /\/update\.json$/.test(url)) return mirrorFetch(url);
-    if (/^release-notes\/v(?:0\.8\.2|1\.0\.1)(?:\.en|\.zh-TW)?\.md$/.test(url)) return Promise.resolve({ ok: true, text: async () => fs.readFileSync(path.join(__dirname, '..', url), 'utf8') });
-    const key = url.includes('stable.json') ? 'stable' : url.includes('beta.json') ? 'beta' : url.startsWith('https://api.github.com/') ? 'api' : null;
+    if (/^release-notes\/v1\.0\.[01](?:\.en|\.zh-TW)?\.md$/.test(url)) return Promise.resolve({ ok: true, text: async () => fs.readFileSync(path.join(__dirname, '..', url), 'utf8') });
+    const key = url.includes('stable.json') ? 'stable' : url.startsWith('https://api.github.com/') ? 'api' : null;
     if (!key) return Promise.reject(new Error('offline'));
     return new Promise((resolve, reject) => pending.set(key, () => {
-      const data = { stable, beta, api }[key];
+      const data = { stable, api }[key];
       if (data === undefined) reject(new Error('offline'));
       else resolve({ ok: true, json: async () => data });
     }));
@@ -67,7 +67,7 @@ async function runPage({ stable, beta, api, order = [], language = 'zh-CN', note
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../i18n.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../main.js'), 'utf8'), context);
-  for (const key of [...order, ...['stable', 'beta', 'api'].filter((k) => !order.includes(k))]) {
+  for (const key of order) {
     pending.get(key)();
     await new Promise(setImmediate);
   }
@@ -79,7 +79,8 @@ test('真实页面脚本在 feed/API 断网时仍默认下载内置正式版并�
   const page = await runPage({});
   assert.equal(page.lists['[data-ver]'][0].textContent, 'v1.0.1');
   assert.equal(page.lists['[data-channel-label]'][0].textContent, '最新正式版');
-  assert.ok(page.get('[data-channel="beta"]').innerHTML.includes('v0.8.2'));
+  assert.match(page.get('#historyLinks').innerHTML, /\/tag\/v1\.0\.0"/);
+  assert.ok(!page.requests.some((url) => url.includes('beta.json')));
   assert.equal(page.get('[data-date]').textContent, '');
   for (const link of page.lists['[data-dl]']) assert.ok(link.href.includes('/releases/download/v1.0.1/'));
   const slides = page.get('#clSlides').innerHTML;
@@ -89,10 +90,9 @@ test('真实页面脚本在 feed/API 断网时仍默认下载内置正式版并�
 });
 
 test('API 与 feed 不同到达顺序都不混用 0.7.4 的日期、包大小和公告', async () => {
-  for (const order of [['api', 'stable', 'beta'], ['beta', 'stable', 'api']]) {
+  for (const order of [['api', 'stable'], ['stable', 'api']]) {
     const page = await runPage({
       stable: { tagName: 'v0.7.4', versionCode: 30, prerelease: false },
-      beta: { tagName: 'v0.8.2', versionCode: 43, prerelease: true },
       api: [{ tag_name: 'v0.7.4', prerelease: false, published_at: '2026-09-01T00:00:00Z', body: '这是旧公告', assets: [{ name: 'CurSimple-arm64-v8a.apk', size: 1000000, browser_download_url: 'old.apk' }] }],
       order,
     });
@@ -102,6 +102,46 @@ test('API 与 feed 不同到达顺序都不混用 0.7.4 的日期、包大小和
     assert.equal(page.lists['[data-size]'][0].textContent, '大小待获取');
     assert.ok(!page.get('#clSlides').innerHTML.includes('这是旧公告'));
     for (const link of page.lists['[data-dl]']) assert.ok(link.href.includes('/releases/download/v1.0.1/'));
+  }
+});
+
+test('新测试版不会显示在下载、更新公告或历史版本中', async () => {
+  const page = await runPage({
+    stable: { tagName: 'v1.0.1', prerelease: false },
+    api: [
+      { tag_name: 'v2.0.0', prerelease: true, body: '未发布内容' },
+      { tag_name: 'v2.0.0-pre.1', prerelease: false },
+      { tag_name: 'v1.1.0', prerelease: false, body: '# 正式版\n\n新功能' },
+    ],
+  });
+  for (const language of ['zh-CN', 'en', 'zh-TW']) {
+    page.i18n.setLanguage(language);
+    await new Promise(setImmediate);
+    assert.equal(page.lists['[data-ver]'][0].textContent, 'v1.1.0');
+    assert.match(page.get('#historyLinks').innerHTML, /\/tag\/v1\.0\.1".*\/tag\/v1\.0\.0"/);
+    assert.doesNotMatch(page.get('#historyLinks').innerHTML, /v2\.0\.0/);
+    assert.doesNotMatch(page.get('#clSlides').innerHTML, /未发布内容/);
+    for (const link of page.lists['[data-dl]']) assert.match(link.href, /\/download\/v1\.1\.0\//);
+  }
+  assert.ok(!page.requests.some((url) => /beta\.json|v2\.0\.0/.test(url)));
+});
+
+test('正式版撤回会清空下载和公告，切换语言与线路也不会恢复旧链接', async () => {
+  for (const order of [['api', 'stable'], ['stable', 'api']]) {
+    const page = await runPage({
+      stable: { noRelease: true },
+      api: [{ tag_name: 'v1.0.1', prerelease: false }, { tag_name: 'v2.0.0', prerelease: true }],
+      order,
+    });
+    assert.ok(page.document.body.classList.contains('no-stable'));
+    assert.equal(page.lists['[data-channel-label]'][0].textContent, '暂无正式版');
+    assert.equal(page.get('#releaseHistory').hidden, true);
+    assert.equal(page.get('#historyLinks').innerHTML, '');
+    page.i18n.setLanguage('en');
+    for (const button of page.lists['.route button']) button.emit('click');
+    assert.equal(page.lists['[data-ver]'][0].textContent, '');
+    assert.match(page.get('#clSlides').innerHTML, /No stable release yet/);
+    for (const link of [...page.lists['[data-dl]'], ...page.lists['[data-release-link]']]) assert.equal(link.href, undefined);
   }
 });
 

@@ -48,6 +48,21 @@ for (const name of ['index.html', 'main.js', 'releases.js']) {
 }
 const html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
 assert.ok(html.indexOf('src="releases.js"') < html.indexOf('src="main.js"'), '渠道模块须先于页面脚本加载');
-assert.ok(html.includes('最新正式版') && html.includes('最新测试版'), '静态页面须包含正式版与测试版渠道文案');
+const { BUNDLED_STABLE, selectStableReleases } = require('./releases.js');
+const releases = selectStableReleases();
+assert.equal(releases.length, BUNDLED_STABLE.length);
+assert.ok(html.includes('最新正式版'));
+assert.doesNotMatch(html, /cursimple-app\/releases["?#]/);
+for (const [, kind, tag] of html.matchAll(/cursimple-app\/releases\/(download|tag)\/([^/"]+)/g)) {
+  assert.ok(releases.some((release) => release.tag === tag), `未知的正式版 ${tag}`);
+  if (kind === 'download') assert.equal(tag, releases[0].tag);
+}
+const publicCopy = [html, fs.readFileSync(path.join(site, 'i18n.js'), 'utf8')];
+for (const { tag } of releases) {
+  for (const suffix of ['', '.zh-TW', '.en']) {
+    publicCopy.push(fs.readFileSync(path.join(site, `release-notes/${tag}${suffix}.md`), 'utf8'));
+  }
+}
+for (const text of publicCopy) assert.doesNotMatch(text, /测试版|測試版|\bbetas?\b|preview builds?/i);
 assert.equal(failures.length, 0, failures.join('\n'));
 console.log(`静态链接校验通过：${checked} 个本地资源与锚点；下载回退固定 tag。`);

@@ -11,7 +11,7 @@ This repository contains the static [CurSimple website](https://cursimple.github
 - `index.html` contains the markup and default Simplified Chinese copy. Keep `zh-CN`, `zh-TW`, and `en` in `i18n.js` in sync, including translation keys and placeholders. Use `data-i18n` for text, `data-i18n-alt` for image descriptions, and `data-i18n-aria-label` for accessible labels.
 - Place Android screenshots in `assets/shots/<locale>/<name>.webp`. Capture the same screen in each locale with localized sample data. Use `data-shot-name` to bind images and `data-shot` on timetable preview buttons. The page labels development-build screenshots and features.
 - Keep `v<version>.md`, `v<version>.zh-TW.md`, and `v<version>.en.md` together under `release-notes/`. Image paths resolve relative to each Markdown file. Missing local notes fall back to the tagged notes in the app repository. If a translation is missing, the page identifies the original-language fallback.
-- `releases.js` selects the stable and beta releases. The primary download prefers the stable channel when available. APKs and the `update-feed` branch come from the app repository. Visitors can choose a China mirror or direct GitHub downloads.
+- Downloads and version history show only stable releases. Add each stable tag and version code to `BUNDLED_STABLE` in `releases.js`. The build script `scripts/stage-site.cjs` uses this list to package the release notes in all three languages. Visitors can choose a China mirror or direct GitHub downloads.
 - School plugins and extensions maintain their catalog entries, compatibility information, and releases in their own repositories.
 
 ## Local checks

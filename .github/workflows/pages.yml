@@ -37,9 +37,7 @@ jobs:
           node check-links.cjs
 
       - name: Stage publishable files
-        run: |
-          mkdir _site
-          cp -r index.html main.js i18n.js releases.js style.css assets release-notes _site/
+        run: node scripts/stage-site.cjs
 
       - name: Configure Pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5

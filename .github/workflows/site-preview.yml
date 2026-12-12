@@ -38,9 +38,7 @@ jobs:
           python3 -B -m unittest discover -s scripts/tests -v
 
       - name: Stage publishable files
-        run: |
-          mkdir _site
-          cp -r index.html main.js i18n.js releases.js style.css assets release-notes _site/
+        run: node scripts/stage-site.cjs
 
       - name: Deploy to Netlify
         id: netlify

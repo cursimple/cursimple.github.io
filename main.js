@@ -1,10 +1,9 @@
 (() => {
-  const { REPO, selectChannels, releaseUrl, downloadUrl } = SiteReleases;
+  const { REPO, selectStableReleases, releaseUrl, downloadUrl } = SiteReleases;
   const { t, formatDate } = SiteI18n;
   SiteI18n.init();
   const CDN = `https://cdn.jsdelivr.net/gh/${REPO}`;
   const FEED_STABLE = `${CDN}@update-feed/stable.json`;
-  const FEED_BETA = `${CDN}@update-feed/beta.json`;
   const API = `https://api.github.com/repos/${REPO}/releases`;
   // Mirrors measured for APK downloads that also allow cross-origin probes; the first is the default before probing.
   const MIRRORS = [
@@ -220,48 +219,52 @@
     $('#wxTip').hidden = false;
   }
 
-  let channels = selectChannels();
-  let release = channels.recommended;
-  let assets = release.assets;
+  let stableFeed;
+  let apiReleases = [];
+  let [release, ...olderReleases] = selectStableReleases();
   let route = 'mirror';
   let mirror = MIRRORS[0];
   let mirrorCheck = 0;
 
-  const fmtSize = (n) => `${(n / 1048576).toFixed(1)} MB`;
-  const fallbackUrl = (abi) => downloadUrl(release.tag, abi);
+  const fmtSize = (bytes) => `${(bytes / 1048576).toFixed(1)}\u00a0MB`;
   const withRoute = (url) => (route === 'mirror' ? mirror + url : url);
 
   function applyLinks() {
-    $$('[data-dl]').forEach((a) => {
-      const abi = a.dataset.dl;
-      a.href = withRoute(assets[abi]?.url || fallbackUrl(abi));
-      a.title = assets[abi]?.sha256 ? `SHA-256: ${assets[abi].sha256}` : '';
+    const assets = release?.assets || {};
+    $$('[data-dl]').forEach((link) => {
+      const abi = link.dataset.dl;
+      if (release) link.href = withRoute(downloadUrl(release.tag, abi));
+      else link.removeAttribute('href');
+      link.title = assets[abi]?.sha256 ? `SHA-256: ${assets[abi].sha256}` : '';
     });
     $$('[data-size]').forEach((el) => {
       const size = assets[el.dataset.size]?.size;
       el.textContent = size ? fmtSize(size) : t('download.sizePending');
     });
     const arm = assets['arm64-v8a'];
-    $$('[data-dl-meta]').forEach((el, i) => {
-      const base = t(i === 0 ? 'hero.downloadMeta' : 'download.arm64Meta');
-      el.textContent = arm?.size ? `${base} · ${fmtSize(arm.size)}` : base;
+    $$('[data-dl-meta]').forEach((el, index) => {
+      const base = t(index === 0 ? 'hero.downloadMeta' : 'download.arm64Meta');
+      el.textContent = arm?.size ? `${base} (${fmtSize(arm.size)})` : base;
     });
   }
 
   function applyVersion() {
-    const label = t(release.prerelease ? 'channel.beta' : 'channel.stable');
-    $$('[data-ver]').forEach((el) => { el.textContent = release.tag; });
+    const label = t(release ? 'channel.stable' : 'channel.noStable');
+    const published = release?.date ? t('channel.published', { date: formatDate(release.date) }) : '';
+    document.body.classList.toggle('no-stable', !release);
+    $$('[data-ver]').forEach((el) => { el.textContent = release?.tag || ''; });
     $$('[data-channel-label]').forEach((el) => { el.textContent = label; });
-    $('[data-date]').textContent = release.date ? t('channel.published', { date: formatDate(release.date) }) : '';
-    $$('[data-release-link]').forEach((el) => { el.href = releaseUrl(release.tag); });
-    $('#clMeta').textContent = [label, release.date && t('channel.published', { date: formatDate(release.date) })].filter(Boolean).join(' · ');
-    const beta = channels.beta;
-    const betaValue = beta
-      ? `<a href="${esc(releaseUrl(beta.tag))}" target="_blank" rel="noopener">${esc(beta.tag)}</a>`
-      : esc(t('channel.noBeta'));
-    $('[data-channel="beta"]').innerHTML = t('channel.line', { name: esc(t('channel.beta')), value: betaValue });
-    if (!modal.hidden && release.tag) store.set('seen-ver', release.tag);
-    const unseen = release.tag && store.get('seen-ver') !== release.tag;
+    $('[data-date]').textContent = published;
+    $$('[data-release-link]').forEach((link) => {
+      if (release) link.href = releaseUrl(release.tag);
+      else link.removeAttribute('href');
+    });
+    $('#clMeta').textContent = [label, published].filter(Boolean).join('  ');
+    $('#releaseHistory').hidden = !olderReleases.length;
+    $('#historyLinks').innerHTML = olderReleases.map(({ tag }) =>
+      `<a href="${esc(releaseUrl(tag))}" target="_blank" rel="noopener">${esc(tag)}</a>`).join('');
+    if (!modal.hidden && release) store.set('seen-ver', release.tag);
+    const unseen = release && store.get('seen-ver') !== release.tag;
     $$('.dot').forEach((d) => { d.hidden = !unseen; });
   }
 
@@ -285,36 +288,19 @@
     } finally { clearTimeout(t); }
   }
 
-  const feeds = {};
-  let apiReleases = [];
-  function applyChannels() {
-    const previousTag = release.tag;
-    channels = selectChannels(feeds, apiReleases);
-    release = channels.recommended;
-    assets = release.assets;
+  function refreshReleases() {
+    const previousTag = release?.tag;
+    [release, ...olderReleases] = selectStableReleases(stableFeed, apiReleases);
     applyVersion();
     applyLinks();
     ensureNotes();
-    if (route === 'mirror' && release.tag !== previousTag) pickMirror();
+    if (route === 'mirror' && release?.tag !== previousTag) pickMirror();
   }
-
-  Promise.allSettled([
-    ['stable', FEED_STABLE], ['beta', FEED_BETA],
-  ].map(async ([key, url]) => {
-    try { feeds[key] = await getJson(url); applyChannels(); } catch {   }
-  }));
-
-  // Merge metadata only for the same tag, including prerelease entries.
-  (async () => {
-    try {
-      apiReleases = await getJson(`${API}?per_page=100`, 10000);
-      applyChannels();
-    } catch { /* ignore */ }
-  })();
 
   // Only a mirror that returns the real file counts; rate-limited or failing mirrors answer fast with errors.
   async function pickMirror() {
     const check = ++mirrorCheck;
+    if (!release) return;
     const tag = release.tag;
     const probe = `https://github.com/${REPO}/releases/download/${encodeURIComponent(tag)}/update.json`;
     const race = MIRRORS.map(async (m) => {
@@ -324,7 +310,7 @@
         const r = await fetch(m + probe, { cache: 'no-store', signal: ctl.signal });
         if (!r.ok) throw new Error(r.status);
         const metadata = await r.json();
-        if (metadata?.tagName !== tag) throw new Error('Unexpected release');
+        if (metadata?.tagName !== tag || metadata.prerelease === true) throw new Error('Unexpected release');
         return m;
       } finally { clearTimeout(timer); }
     });
@@ -457,7 +443,7 @@
       const original = await cachedNotes(tag, 'zh-CN');
       return { ...original, original: true };
     }
-    if (release.tag === tag && release.body) return { md: release.body, base: `${CDN}@${encodeURIComponent(tag)}/docs/release-notes/`, original: true };
+    if (release?.tag === tag && release.body) return { md: release.body, base: `${CDN}@${encodeURIComponent(tag)}/docs/release-notes/`, original: true };
     throw new Error('no notes');
   }
 
@@ -472,13 +458,17 @@
 
   function ensureNotes() {
     const language = SiteI18n.language;
-    const key = `${release.tag}:${language}`;
+    const key = `${release?.tag || ''}:${language}`;
     if (notesKey === key) return;
     notesKey = key;
     const generation = ++notesGeneration;
     notes = null;
-    notesLoading = true;
+    notesLoading = Boolean(release);
     $('[data-highlights]').textContent = t('hero.highlights');
+    if (!release) {
+      renderError();
+      return;
+    }
     if (!modal.hidden) renderLoading();
     cachedNotes(release.tag, language).then((result) => {
       if (generation !== notesGeneration) return;
@@ -486,7 +476,7 @@
       notesOriginal = result.original && language !== 'zh-CN';
       notes = parseNotes(result.md);
       notesLoading = false;
-      if (notes.sections.length && !notesOriginal) $('[data-highlights]').textContent = notes.sections.slice(0, 3).map((s) => s.title).join(' · ');
+      if (notes.sections.length && !notesOriginal) $('[data-highlights]').textContent = notes.sections.slice(0, 3).map((section) => section.title).join(language === 'en' ? ', ' : '、');
       if (!modal.hidden) renderNotes();
     }).catch(() => {
       if (generation !== notesGeneration) return;
@@ -533,8 +523,10 @@
   }
 
   function renderError() {
-    slides.innerHTML = `<div class="slide cl-loading"><p>${esc(t('notes.error'))}</p>
-      <a class="btn btn-ghost btn-md" href="${esc(releaseUrl(release.tag))}" target="_blank" rel="noopener">${esc(t('notes.github'))}<svg><use href="#i-ext"/></svg></a></div>`;
+    slides.innerHTML = release
+      ? `<div class="slide cl-loading"><p>${esc(t('notes.error'))}</p>
+        <a class="btn btn-ghost btn-md" href="${esc(releaseUrl(release.tag))}" target="_blank" rel="noopener">${esc(t('notes.github'))}<svg><use href="#i-ext"/></svg></a></div>`
+      : `<div class="slide cl-loading"><p>${esc(t('channel.noStable'))}</p></div>`;
     dots.innerHTML = '';
     page = 0;
     updateArrows();
@@ -579,7 +571,7 @@
     if (notes) renderNotes();
     else if (notesLoading) renderLoading();
     else renderError();
-    if (release.tag) { store.set('seen-ver', release.tag); $$('.dot').forEach((d) => { d.hidden = true; }); }
+    if (release) { store.set('seen-ver', release.tag); $$('.dot').forEach((d) => { d.hidden = true; }); }
     if (!fromHash) { history.pushState({ changelog: true }, '', '#changelog'); pushed = true; }
     $('.sheet', modal).focus({ preventScroll: true });
   }
@@ -650,6 +642,15 @@
     refreshPictures();
     ensureNotes();
   });
-  applyChannels();
+  applyVersion();
+  ensureNotes();
   if (location.hash === '#changelog') open(true);
+  getJson(FEED_STABLE).then((feed) => {
+    stableFeed = feed;
+    refreshReleases();
+  }, () => {});
+  getJson(`${API}?per_page=100`, 10000).then((releases) => {
+    apiReleases = releases;
+    refreshReleases();
+  }, () => {});
 })();

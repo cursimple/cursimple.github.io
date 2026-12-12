@@ -94,7 +94,7 @@
     </div>
   </div>
   <nav class="m-menu" id="mMenu" hidden>
-    <a href="#changelog" class="m-news" data-changelog><svg><use href="#i-megaphone"/></svg><span><span data-i18n="notes.title">更新公告</span><small><span data-ver>v1.0.1</span> · <span data-channel-label data-i18n="channel.stable">最新正式版</span></small></span><i class="dot" hidden></i><svg class="m-go"><use href="#i-right"/></svg></a>
+    <a href="#changelog" class="m-news" data-changelog><svg><use href="#i-megaphone"/></svg><span><span data-i18n="notes.title">更新公告</span><small><span data-ver>v1.0.1</span> <span data-channel-label data-i18n="channel.stable">最新正式版</span></small></span><i class="dot" hidden></i><svg class="m-go"><use href="#i-right"/></svg></a>
     <div class="m-grid">
       <a href="#schedule" data-i18n="nav.schedule">课表</a>
       <a href="#memo" data-i18n="nav.memo">备忘录</a>
@@ -120,7 +120,7 @@
       <p class="lead" data-i18n="hero.description">课简是开源、免费、无广告的 Android 课表应用。导入课程，安排自己的事务，把课程笔记和下一节课放到容易找到的地方。</p>
       <div class="hero-cta">
         <a class="btn btn-lg btn-primary" data-dl="arm64-v8a" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.1/CurSimple-arm64-v8a.apk">
-          <svg><use href="#i-download"/></svg><span><span data-i18n="hero.download">下载安装包</span><small data-dl-meta data-i18n="hero.downloadMeta">arm64 · 适合绝大多数手机</small></span>
+          <svg><use href="#i-download"/></svg><span><span data-i18n="hero.download">下载安装包</span><small data-dl-meta data-i18n="hero.downloadMeta">arm64 适合大多数手机</small></span>
         </a>
         <a class="btn btn-lg btn-ghost" href="#download" data-i18n="hero.otherDownloads">选择架构或下载线路</a>
       </div>
@@ -343,7 +343,7 @@
       <ul>
         <li><svg><use href="#i-plus"/></svg><span data-i18n="schools.manual">手动添加课程</span></li>
         <li><svg><use href="#i-qr"/></svg><span data-i18n="schools.share">二维码 / 口令互传</span></li>
-        <li><svg><use href="#i-scan"/></svg><span data-i18n="schools.ai">AI 识别课表截图</span></li>
+        <li><svg><use href="#i-scan"/></svg><span data-i18n="schools.ai">AI 导入</span></li>
         <li><svg><use href="#i-layers"/></svg><span data-i18n="schools.json">通用教务导入</span></li>
       </ul>
     </div>
@@ -394,13 +394,13 @@
       <div class="tile">
         <svg class="ti"><use href="#i-refresh"/></svg>
         <h3 data-i18n="more.updateTitle">应用内更新</h3>
-        <p data-i18n="more.update">在「关于」检查并查看更新内容，按需下载新版。测试版更新可以单独开启。</p>
+        <p data-i18n="more.update">在「关于」里检查更新，查看新版改动并下载安装包。</p>
       </div>
       <div class="tile t-bar">
         <svg class="ti"><use href="#i-github"/></svg>
         <div>
           <h3 data-i18n="more.privacyTitle">数据存放与账号权限</h3>
-          <p data-i18n="more.privacyDescription">无需注册课简账号，课表与笔记默认保存于本机。教务登录、WebDAV、AI 识图和消息转发按所选功能连接相应服务。</p>
+          <p data-i18n="more.privacyDescription">无需注册课简账号，课表与笔记默认保存于本机。教务登录、WebDAV、AI 导入和消息转发按所选功能连接相应服务。</p>
         </div>
       </div>
     </div>
@@ -442,8 +442,6 @@
         <img class="dl-icon" src="assets/icon.png" alt="" width="84" height="84">
         <h2 data-i18n="download.title">下载课简</h2>
         <p class="dl-ver"><b data-ver>v1.0.1</b><span data-channel-label data-i18n="channel.stable">最新正式版</span><span data-date></span><a href="#changelog" class="dl-notes" data-changelog><span data-i18n="download.notes">更新内容</span><svg><use href="#i-right"/></svg></a></p>
-        <p class="beta-line" id="betaLine" data-channel="beta"><span data-i18n="channel.betaPrefix">最新测试版：</span><a href="https://github.com/cursimple/cursimple-app/releases/tag/v0.8.2" target="_blank" rel="noopener">v0.8.2</a></p>
-        <p class="beta-line" data-i18n="download.betaNotice">想尝鲜可在历史版本中选择测试版。</p>
 
         <div class="route" role="group" aria-label="下载线路" data-i18n-aria-label="download.route">
           <button class="on" aria-pressed="true" data-route="mirror" data-i18n="download.mirror">国内加速</button>
@@ -451,7 +449,7 @@
         </div>
 
         <a class="btn btn-xl btn-primary" data-dl="arm64-v8a" href="https://gh-proxy.com/https://github.com/cursimple/cursimple-app/releases/download/v1.0.1/CurSimple-arm64-v8a.apk">
-          <svg><use href="#i-download"/></svg><span><span data-i18n="download.arm64">下载 arm64 版</span><small data-dl-meta data-i18n="download.arm64Meta">推荐 · 绝大多数手机选这个</small></span>
+          <svg><use href="#i-download"/></svg><span><span data-i18n="download.arm64">下载 arm64 版</span><small data-dl-meta data-i18n="download.arm64Meta">适合大多数手机</small></span>
         </a>
 
         <div class="wx-tip" id="wxTip" hidden data-i18n="download.embedded">检测到你在微信 / QQ 里打开，可能无法下载。请点右上角「···」选择「在浏览器打开」。</div>
@@ -466,11 +464,14 @@
           </ul>
         </details>
 
-        <p class="dl-links">
-          <a href="https://github.com/cursimple/cursimple-app/releases" target="_blank" rel="noopener" data-i18n="download.history">历史版本与测试版</a>
+        <div class="dl-links">
+          <details id="releaseHistory">
+            <summary data-i18n="download.history">历史版本</summary>
+            <div id="historyLinks"><a href="https://github.com/cursimple/cursimple-app/releases/tag/v1.0.0" target="_blank" rel="noopener">v1.0.0</a></div>
+          </details>
           <a data-release-link href="https://github.com/cursimple/cursimple-app/releases/tag/v1.0.1" target="_blank" rel="noopener" data-i18n="download.changelog">更新日志</a>
           <a href="https://github.com/cursimple/cursimple-app" target="_blank" rel="noopener" data-i18n="download.source">源代码</a>
-        </p>
+        </div>
       </div>
       <div class="dl-qr">
         <div class="qr-box"><img src="assets/qr.svg" alt="下载页二维码" width="198" height="198" data-i18n-alt="shot.qr"></div>
@@ -501,7 +502,7 @@
       </details>
       <details>
         <summary data-i18n="faq.schoolTitle">我的学校还不支持，怎么办？</summary>
-        <p><span data-i18n="faq.schoolIntro">可用通用教务导入、手动添加或二维码。AI 识图需配置服务。编写学校插件请参考</span><a href="https://github.com/cursimple/cursimple-app/blob/main/docs/plugin-system.md" target="_blank" rel="noopener" data-i18n="faq.pluginGuide">插件开发指南</a><span data-i18n="faq.schoolEnd">为自己的学校写一个插件。</span></p>
+        <p><span data-i18n="faq.schoolIntro">可用通用教务导入、手动添加或二维码。使用 AI 导入前需配置服务。编写学校插件请参考</span><a href="https://github.com/cursimple/cursimple-app/blob/main/docs/plugin-system.md" target="_blank" rel="noopener" data-i18n="faq.pluginGuide">插件开发指南</a><span data-i18n="faq.schoolEnd">为自己的学校写一个插件。</span></p>
       </details>
     </div>
   </div>

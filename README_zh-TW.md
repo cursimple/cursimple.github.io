@@ -11,7 +11,7 @@
 - `index.html` 保存頁面結構與預設簡體中文文字。同步更新 `i18n.js` 中的 `zh-CN`、`zh-TW` 和 `en`，維持翻譯鍵與預留字串一致。文字、圖片替代文字及螢幕閱讀器標籤分別透過 `data-i18n`、`data-i18n-alt` 和 `data-i18n-aria-label` 綁定。
 - Android 實拍截圖放在 `assets/shots/<語言>/<名稱>.webp`。三種語言分別拍攝相同介面，使用對應語言的示例資料。頁面透過 `data-shot-name` 綁定圖片，課表預覽按鈕透過 `data-shot` 選擇介面。開發版截圖與功能均在頁面標示。
 - `release-notes/` 每個版本同步維護 `v<版本>.md`、`v<版本>.zh-TW.md` 和 `v<版本>.en.md`。各張圖片以所在 Markdown 檔案的位置解析。缺少本機檔案時會嘗試讀取應用程式儲存庫對應標籤下的公告。缺少翻譯時會提示正在顯示原文。
-- 下載區由 `releases.js` 選出正式版與測試版。有正式版時，主要按鈕優先指向正式版。APK 與 `update-feed` 來自應用程式儲存庫。可選擇中國大陸加速或 GitHub 直連。
+- 下載區和歷史版本只顯示正式版。發佈新版時，把標籤和版本碼加入 `releases.js` 的 `BUNDLED_STABLE`，`scripts/stage-site.cjs` 會依這份清單打包三種語言的公告。下載支援中國大陸加速和 GitHub 直連。
 - 學校外掛和擴充元件各自維護收錄清單、相容性與版本。
 
 ## 本機驗證

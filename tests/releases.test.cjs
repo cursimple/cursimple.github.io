@@ -1,114 +1,81 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { CHANNEL_METADATA, selectChannels, downloadUrl } = require('../releases.js');
+const { selectStableReleases, downloadUrl } = require('../releases.js');
 const feed = (tagName, prerelease, versionCode, assets = []) => ({ tagName, prerelease, versionCode, assets });
 const api = (tag_name, prerelease, extra = {}) => ({ tag_name, prerelease, ...extra });
-const STABLE_TAG = CHANNEL_METADATA.stable.tagName;
-const BETA_TAG = CHANNEL_METADATA.beta.tagName;
+const bundled = ['v1.0.1', 'v1.0.0'];
+const tags = (...sources) => selectStableReleases(...sources).map((release) => release.tag);
 
-test('无正式版时使用 beta feed 的无后缀版本', () => {
-  const result = selectChannels({ stable: { noRelease: true }, beta: feed('v0.8.2', true, 43) });
-  assert.equal(result.stable, null);
-  assert.equal(result.beta.code, 43);
-  assert.equal(result.recommended.tag, 'v0.8.2');
-  assert.equal(result.recommended.prerelease, true);
+test('断网或更新源返回无效信息时，下载和历史列表只使用内置正式版', () => {
+  for (const source of [undefined, null, {}, feed('v9.0.0', undefined, 99), feed('v9.0.0', 'false', 99)]) {
+    assert.deepEqual(tags(source, null), bundled);
+  }
+  assert.equal(downloadUrl(tags()[0], 'arm64-v8a'), 'https://github.com/cursimple/cursimple-app/releases/download/v1.0.1/CurSimple-arm64-v8a.apk');
 });
 
-test('旧 stable feed 与 GitHub 误标的 0.7.4 不会覆盖正式版', () => {
-  const result = selectChannels({ stable: feed('v0.7.4', false, 30) }, [api('v0.7.4', false)]);
-  assert.equal(result.stable.tag, STABLE_TAG);
-  assert.equal(result.recommended, result.stable);
-});
-
-test('旧 v0.7.5 仍纠正为测试版，不影响默认正式版', () => {
-  const channels = selectChannels({}, [api('v0.7.5', false)]);
-  assert.equal(channels.stable.tag, STABLE_TAG);
-  assert.equal(channels.beta.tag, BETA_TAG);
-  assert.equal(channels.recommended, channels.stable);
-});
-
-test('断网或 stable feed 无效时默认回退内置正式版', () => {
-  for (const feeds of [{}, { beta: feed('v9.0.0', undefined, 99) }, { stable: null }]) {
-    const result = selectChannels(feeds);
-    assert.equal(result.recommended.tag, STABLE_TAG);
-    assert.equal(result.recommended.prerelease, false);
-    assert.equal(result.stable.tag, STABLE_TAG);
-    assert.equal(downloadUrl(result.recommended.tag, 'arm64-v8a'), 'https://github.com/cursimple/cursimple-app/releases/download/v1.0.1/CurSimple-arm64-v8a.apk');
+test('已知的早期测试版本被误标时也不纳入历史列表', () => {
+  for (const tag of ['v0.7.4', 'v0.7.5', 'v0.7.11', 'v0.8.1', 'v0.8.2']) {
+    assert.deepEqual(tags(feed(tag, false, 43), [api(tag, false)]), bundled);
   }
 });
 
-test('正式版被撤回（noRelease）时回退内置测试版，不再使用内置正式版', () => {
-  const result = selectChannels({ stable: { noRelease: true }, beta: null });
-  assert.equal(result.stable, null);
-  assert.equal(result.recommended.tag, BETA_TAG);
-  assert.equal(downloadUrl(result.recommended.tag, 'arm64-v8a'), 'https://github.com/cursimple/cursimple-app/releases/download/v0.8.2/CurSimple-arm64-v8a.apk');
+test('正式版明确撤回时不再使用任何缓存的下载地址', () => {
+  assert.deepEqual(tags({ noRelease: true }, [api('v1.0.1', false), api('v1.0.2', true)]), []);
 });
 
-test('feed 中的正式版优先于内置版本', () => {
-  const result = selectChannels({ stable: feed('v1.0.2', false, 48) });
-  assert.equal(result.stable.tag, 'v1.0.2');
-  assert.equal(result.recommended, result.stable);
+test('正式版更新源可独立提供新版本', () => {
+  assert.deepEqual(tags(feed('v1.0.2', false, 48)), ['v1.0.2', ...bundled]);
 });
 
-test('测试版版本号更高时，主下载仍推荐正式版并保留两个渠道', () => {
-  const result = selectChannels({ stable: feed('v1.0.1', false, 47), beta: feed('v1.1.0', true, 50) });
-  assert.equal(result.stable.tag, 'v1.0.1');
-  assert.equal(result.beta.tag, 'v1.1.0');
-  assert.equal(result.recommended, result.stable);
+test('没有标签后缀的测试包也不能覆盖正式版', () => {
+  assert.deepEqual(tags(feed('v1.1.0', true, 50), [api('v2.0.0', true)]), bundled);
 });
 
-test('旧 stable feed 不会把下载入口降回较早的版本', () => {
-  const result = selectChannels({ stable: feed('v0.8.0', false, 40), beta: feed('v0.8.2', true, 41) });
-  assert.equal(result.stable.tag, STABLE_TAG);
-  assert.equal(result.beta.tag, 'v0.8.2');
-  assert.equal(result.recommended, result.stable);
+test('过期的更新源不会导致降级或重复展示', () => {
+  assert.deepEqual(tags(feed('v1.0.0', false, 46), [api('v1.0.0', false)]), bundled);
 });
 
-test('beta feed 也可能是正式发布；带连字符的 tag 不能推断为测试版', () => {
-  const result = selectChannels({ stable: { noRelease: true }, beta: feed('v0.8.3-preview', false, 44) });
-  assert.equal(result.stable.tag, 'v0.8.3-preview');
-  assert.equal(result.recommended, result.stable);
+test('过滤后缀版本、开发分支、草稿和缺少发布状态的记录', () => {
+  const entries = ['pre.1', 'pre', 'alpha', 'beta.1', 'rc1', 'preview', 'debug'].map((suffix) => api(`v2.0.0-${suffix}`, false));
+  entries.push(api('v3.0.0', false, { target_commitish: 'pre' }), api('v4.0.0', false, { draft: true }),
+    api('v5.0.0'), api('v5.0.1', 'false'), null);
+  assert.deepEqual(tags(feed('v6.0.0-rc.1', false, 60), entries), bundled);
 });
 
-test('API 列表过滤 draft，显式 prerelease 无需标签后缀', () => {
-  const result = selectChannels({}, [api('v0.8.2', true), api('v9.0.0', false, { draft: true })]);
-  assert.equal(result.stable.tag, STABLE_TAG);
-  assert.equal(result.beta.tag, BETA_TAG);
-  assert.equal(result.recommended, result.stable);
+test('GitHub 改为预发布后，旧更新源与内置版本都不能继续推荐同一标签', () => {
+  assert.deepEqual(tags(feed('v1.0.1', false, 47), [api('v1.0.1', true)]), ['v1.0.0']);
+  assert.deepEqual(tags(feed('v1.0.1', true, 47), [api('v1.0.1', false)]), ['v1.0.0']);
+  assert.deepEqual(tags(undefined, [api('v1.0.1', true), api('v1.0.1', false)]), ['v1.0.0']);
+  assert.deepEqual(tags(undefined, [api('v1.0.1', true), api('v1.0.0', true)]), []);
 });
 
-test('只为相同 tag 合并 URL、校验值、大小、日期和公告', () => {
-  const result = selectChannels({ beta: feed('v0.8.2', true, 32, [{ abi: 'arm64-v8a', downloadUrl: downloadUrl('v0.8.2', 'arm64-v8a'), sha256: 'same-tag' }]) }, [
-    api('v0.7.4', false, { published_at: '2026-09-01T00:00:00Z', body: '旧版', assets: [{ name: 'CurSimple-x86.apk', size: 123, browser_download_url: 'old.apk' }] }),
-    api('v0.8.2', true, { published_at: '2026-10-04T00:00:00Z', body: '本版', assets: [{ name: 'CurSimple-arm64-v8a.apk', size: 456, browser_download_url: downloadUrl('v0.8.2', 'arm64-v8a') }] }),
+test('历史版本按数字比较并排除中间的测试版本', () => {
+  const versions = [api('v1.3.0', false), api('v1.10.0', false), api('v1.9.0', true), api('v1.3.1', false)];
+  assert.deepEqual(tags(undefined, versions), ['v1.10.0', 'v1.3.1', 'v1.3.0', ...bundled]);
+});
+
+test('仅同一正式版合并校验值、大小、日期和公告', () => {
+  const tag = 'v1.0.2';
+  const url = downloadUrl(tag, 'arm64-v8a');
+  const [release] = selectStableReleases(feed(tag, false, 48, [
+    { abi: 'arm64-v8a', downloadUrl: url, sha256: 'same-tag' },
+  ]), [
+    api('v1.0.1', false, { body: '旧版', assets: [{ name: 'CurSimple-x86.apk', size: 123 }] }),
+    api('v1.1.0', true, { body: '预览', assets: [{ name: 'CurSimple-arm64-v8a.apk', size: 789 }] }),
+    api(tag, false, { published_at: '2026-10-04T00:00:00Z', body: '本版', assets: [
+      { name: 'CurSimple-arm64-v8a.apk', size: 456, browser_download_url: url },
+    ] }),
   ]);
-  const beta = result.beta;
-  assert.equal(beta.tag, 'v0.8.2');
-  assert.equal(beta.body, '本版');
-  assert.equal(beta.date.toISOString(), '2026-10-04T00:00:00.000Z');
-  assert.equal(beta.assets['arm64-v8a'].sha256, 'same-tag');
-  assert.equal(beta.assets['arm64-v8a'].size, 456);
-  assert.equal(beta.assets.x86, undefined);
+  assert.equal(release.tag, tag);
+  assert.equal(release.body, '本版');
+  assert.equal(release.date.toISOString(), '2026-10-04T00:00:00.000Z');
+  assert.deepEqual(release.assets, { 'arm64-v8a': { sha256: 'same-tag', size: 456 } });
 });
 
-test('旧 beta feed 不会把测试版降回 0.7.4', () => {
-  assert.equal(selectChannels({ beta: feed('v0.7.4', true, 30) }).beta.tag, 'v0.8.2');
-});
-
-test('更晚的 API 测试版只使用自己的资产与公告', () => {
-  const result = selectChannels({ beta: feed('v0.7.6', true, 45, [{ abi: 'arm64-v8a', sha256: 'old-sha' }]) }, [api('v0.8.9', true, { body: '下一版' })]);
-  assert.equal(result.beta.tag, 'v0.8.9');
-  assert.deepEqual(result.beta.assets, {});
-  assert.equal(result.beta.body, '下一版');
-  assert.equal(result.recommended.tag, STABLE_TAG);
-});
-
-test('过滤 pre 分支超前发布的测试包并只看 main 分支发布', () => {
-  const result = selectChannels({ beta: feed('v0.8.2', true, 43) }, [
-    api('v0.8.3-pre.1', true, { versionCode: 44 }),
-    api('v0.8.3-pre', true, { versionCode: 44 }),
-    api('v0.8.2', true, { versionCode: 43 }),
-  ]);
-  assert.equal(result.beta.tag, 'v0.8.2');
-  assert.equal(result.recommended.tag, STABLE_TAG);
+test('正式版记录里指向其他版本的安装包不能混入下载信息', () => {
+  const other = downloadUrl('v1.1.0-pre.1', 'arm64-v8a');
+  const [release] = selectStableReleases(feed('v1.0.1', false, 47, [
+    { abi: 'arm64-v8a', downloadUrl: other, sha256: 'other' },
+  ]), [api('v1.0.1', false, { assets: [{ name: 'CurSimple-arm64-v8a.apk', size: 123, browser_download_url: other }] })]);
+  assert.deepEqual(release.assets, {});
 });
