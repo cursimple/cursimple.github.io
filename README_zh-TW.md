@@ -4,7 +4,9 @@
 
 這是 [課簡官網](https://cursimple.github.io/?lang=zh-TW) 的靜態網站。`main` 分支通過 GitHub Actions 檢查後部署到 GitHub Pages。`pre` 分支可透過 Netlify 預覽，相關工作流程使用 `NETLIFY_AUTH_TOKEN` 與 `NETLIFY_SITE_ID`。路由、文案與圖片可獨立於 Android 建置更新。
 
-<img src="assets/shots/zh-TW/week.webp" alt="課簡 Android 開發版週課表" width="225">
+目前正式版是 [v1.0.2](release-notes/v1.0.2.zh-TW.md)。公告示範 AI 匯入如何核對漏課，以及如何從對話開啟本週課表。
+
+<img src="assets/shots/v1.0.2/zh-TW/ai-compare.webp" alt="課簡 AI 匯入的課表核對畫面" width="225">
 
 ## 內容維護
 

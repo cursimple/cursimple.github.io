@@ -3,14 +3,14 @@ const assert = require('node:assert/strict');
 const { selectStableReleases, downloadUrl } = require('../releases.js');
 const feed = (tagName, prerelease, versionCode, assets = []) => ({ tagName, prerelease, versionCode, assets });
 const api = (tag_name, prerelease, extra = {}) => ({ tag_name, prerelease, ...extra });
-const bundled = ['v1.0.1', 'v1.0.0'];
+const bundled = ['v1.0.2', 'v1.0.1', 'v1.0.0'];
 const tags = (...sources) => selectStableReleases(...sources).map((release) => release.tag);
 
 test('断网或更新源返回无效信息时，下载和历史列表只使用内置正式版', () => {
   for (const source of [undefined, null, {}, feed('v9.0.0', undefined, 99), feed('v9.0.0', 'false', 99)]) {
     assert.deepEqual(tags(source, null), bundled);
   }
-  assert.equal(downloadUrl(tags()[0], 'arm64-v8a'), 'https://github.com/cursimple/cursimple-app/releases/download/v1.0.1/CurSimple-arm64-v8a.apk');
+  assert.equal(downloadUrl(tags()[0], 'arm64-v8a'), 'https://github.com/cursimple/cursimple-app/releases/download/v1.0.2/CurSimple-arm64-v8a.apk');
 });
 
 test('已知的早期测试版本被误标时也不纳入历史列表', () => {
@@ -24,7 +24,7 @@ test('正式版明确撤回时不再使用任何缓存的下载地址', () => {
 });
 
 test('正式版更新源可独立提供新版本', () => {
-  assert.deepEqual(tags(feed('v1.0.2', false, 48)), ['v1.0.2', ...bundled]);
+  assert.deepEqual(tags(feed('v1.0.3', false, 49)), ['v1.0.3', ...bundled]);
 });
 
 test('没有标签后缀的测试包也不能覆盖正式版', () => {
@@ -43,10 +43,10 @@ test('过滤后缀版本、开发分支、草稿和缺少发布状态的记录',
 });
 
 test('GitHub 改为预发布后，旧更新源与内置版本都不能继续推荐同一标签', () => {
-  assert.deepEqual(tags(feed('v1.0.1', false, 47), [api('v1.0.1', true)]), ['v1.0.0']);
-  assert.deepEqual(tags(feed('v1.0.1', true, 47), [api('v1.0.1', false)]), ['v1.0.0']);
-  assert.deepEqual(tags(undefined, [api('v1.0.1', true), api('v1.0.1', false)]), ['v1.0.0']);
-  assert.deepEqual(tags(undefined, [api('v1.0.1', true), api('v1.0.0', true)]), []);
+  assert.deepEqual(tags(feed('v1.0.1', false, 47), [api('v1.0.1', true)]), ['v1.0.2', 'v1.0.0']);
+  assert.deepEqual(tags(feed('v1.0.1', true, 47), [api('v1.0.1', false)]), ['v1.0.2', 'v1.0.0']);
+  assert.deepEqual(tags(undefined, [api('v1.0.1', true), api('v1.0.1', false)]), ['v1.0.2', 'v1.0.0']);
+  assert.deepEqual(tags(undefined, bundled.map((tag) => api(tag, true))), []);
 });
 
 test('历史版本按数字比较并排除中间的测试版本', () => {
@@ -74,8 +74,8 @@ test('仅同一正式版合并校验值、大小、日期和公告', () => {
 
 test('正式版记录里指向其他版本的安装包不能混入下载信息', () => {
   const other = downloadUrl('v1.1.0-pre.1', 'arm64-v8a');
-  const [release] = selectStableReleases(feed('v1.0.1', false, 47, [
+  const release = selectStableReleases(feed('v1.0.1', false, 47, [
     { abi: 'arm64-v8a', downloadUrl: other, sha256: 'other' },
-  ]), [api('v1.0.1', false, { assets: [{ name: 'CurSimple-arm64-v8a.apk', size: 123, browser_download_url: other }] })]);
+  ]), [api('v1.0.1', false, { assets: [{ name: 'CurSimple-arm64-v8a.apk', size: 123, browser_download_url: other }] })]).find((item) => item.tag === 'v1.0.1');
   assert.deepEqual(release.assets, {});
 });

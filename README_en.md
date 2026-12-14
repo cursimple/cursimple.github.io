@@ -4,7 +4,9 @@
 
 This repository contains the static [CurSimple website](https://cursimple.github.io/?lang=en). GitHub Actions verifies and deploys `main` to GitHub Pages. The Netlify workflow previews the `pre` branch using `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID`. Site copy, navigation, and images can be updated independently of Android builds.
 
-<img src="assets/shots/en/week.webp" alt="Weekly timetable from the CurSimple Android development build" width="225">
+The current stable release is [v1.0.2](release-notes/v1.0.2.en.md). The notes show how to spot missing classes and open your weekly timetable from a conversation.
+
+<img src="assets/shots/v1.0.2/en/ai-compare.webp" alt="The timetable comparison screen in CurSimple AI Import" width="225">
 
 ## Maintaining content
 

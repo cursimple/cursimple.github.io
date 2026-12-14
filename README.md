@@ -4,7 +4,9 @@
 
 这是 [课简官网](https://cursimple.github.io/?lang=zh-CN) 的静态站点。`main` 分支经 GitHub Actions 校验并部署到 GitHub Pages。`pre` 分支可通过 Netlify 预览，相关工作流读取 `NETLIFY_AUTH_TOKEN` 与 `NETLIFY_SITE_ID`。路由、文案和图片更新可独立于 Android 构建进行。
 
-<img src="assets/shots/zh-CN/week.webp" alt="课简 Android 开发版周课表" width="225">
+当前正式版为 [v1.0.2](release-notes/v1.0.2.md)。公告展示 AI 导入核对漏课，以及在对话中打开本周课表。
+
+<img src="assets/shots/v1.0.2/zh-CN/ai-compare.webp" alt="课简 AI 导入的课表核对界面" width="225">
 
 ## 内容维护
 

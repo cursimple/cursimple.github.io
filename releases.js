@@ -4,6 +4,7 @@
 })(globalThis, () => {
   const REPO = 'cursimple/cursimple-app';
   const BUNDLED_STABLE = [
+    { tagName: 'v1.0.2', versionCode: 48, prerelease: false },
     { tagName: 'v1.0.1', versionCode: 47, prerelease: false },
     { tagName: 'v1.0.0', versionCode: 46, prerelease: false },
   ];
